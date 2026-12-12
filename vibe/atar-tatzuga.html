@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>נובה מערכות — פרויקט הרשת הארגונית · דוגמה פעילה</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f6f0e3;--ink:#1e2634;--soft:#4a5468;--gold:#c9971f;--gold-d:#a97c14;--line:#e2d8c1;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--cream);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.7}
+  a{color:inherit;text-decoration:none}
+  .demo-bar{background:#0f141d;color:#efe7d5;font-size:13px;padding:8px 24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .demo-bar a{color:var(--gold);font-weight:700}
+  nav{position:sticky;top:0;z-index:10;background:rgba(246,240,227,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav .in{max-width:1100px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:20px}
+  .logo span{color:var(--gold)}
+  nav ul{display:flex;gap:18px;list-style:none;font-size:14.5px;font-weight:500;flex-wrap:wrap}
+  nav ul a:hover,nav ul a.on{color:var(--gold-d)}
+  header.hero{background:radial-gradient(ellipse at 80% 10%,rgba(201,151,31,.35),transparent 55%),linear-gradient(160deg,#151c29,#1e2a3d 50%,#233247);color:#f7f3e8;padding:80px 24px 70px}
+  .hero .in{max-width:1100px;margin:0 auto}
+  .hero small{color:var(--gold);font-weight:700;letter-spacing:.5px}
+  .hero h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(32px,5vw,54px);line-height:1.2;margin:10px 0 16px}
+  .hero p{max-width:640px;color:#d8dde6;font-size:17px}
+  .stats{display:flex;gap:16px;margin-top:34px;flex-wrap:wrap}
+  .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:14px 22px;min-width:130px}
+  .stat b{display:block;font-family:'Frank Ruhl Libre',serif;font-size:30px;color:var(--gold)}
+  .stat span{font-size:13px;color:#cfd5df}
+  section{max-width:1100px;margin:0 auto;padding:64px 24px 0}
+  h2{font-family:'Frank Ruhl Libre',serif;font-size:30px;margin-bottom:8px;border-inline-start:5px solid var(--gold);padding-inline-start:12px}
+  .sub{color:var(--soft);margin-bottom:26px;max-width:70ch}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:820px){.grid3{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 10px 30px rgba(30,38,52,.07)}
+  .card h3{font-family:'Frank Ruhl Libre',serif;font-size:21px;margin-bottom:4px}
+  .card .tag{font-size:12px;font-weight:700;color:var(--gold-d)}
+  .card ul{margin-top:10px;padding-inline-start:18px;font-size:14.5px;color:var(--soft)}
+  .table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(30,38,52,.07)}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{background:var(--ink);color:#f3ead0;font-weight:500}
+  td.ip{direction:ltr;text-align:left;font-family:Consolas,monospace}
+  tr.hl td{background:#fff6dd}
+  .filter{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .filter button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;cursor:pointer}
+  .filter button.on{background:var(--ink);color:#f3ead0;border-color:var(--ink)}
+  .topo{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(30,38,52,.07)}
+  .topo svg{width:100%;height:auto;display:block}
+  .topo text{font-family:Heebo,sans-serif}
+  .node{cursor:pointer}
+  .node:hover rect,.node:hover circle{stroke:var(--gold);stroke-width:3}
+  .info{margin-top:12px;background:var(--cream);border-radius:12px;padding:12px 16px;font-size:14.5px;min-height:48px}
+  .svc{display:flex;gap:14px;align-items:flex-start}
+  .svc .ic{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#1e2a3d,#2c3d55);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0}
+  footer{margin-top:70px;border-top:1px solid var(--line);padding:28px 24px;text-align:center;font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="demo-bar"><span>דוגמה פעילה · יחידת Vibe Coding · ארגון בדוי לצורך הדגמה</span><a href="../vibe-coding.html#idea-1">← חזרה להצעה ולפרומפטים</a></div>
+
+<nav><div class="in">
+  <a class="logo" href="#top">נובה <span>מערכות</span></a>
+  <ul>
+    <li><a href="#about">הארגון</a></li><li><a href="#branches">סניפים</a></li>
+    <li><a href="#plan">תוכנית כתובות</a></li><li><a href="#topology">טופולוגיה</a></li>
+    <li><a href="#services">שירותים ואבטחה</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero" id="top"><div class="in">
+  <small>פרויקט גמר בתקשוב · 5 יחידות לימוד</small>
+  <h1>הרשת הארגונית של נובה מערכות</h1>
+  <p>תכנון והקמה של רשת מלאה לחברת פיתוח תוכנה עם שלושה סניפים: חלוקה למחלקות ו-VLANs, תוכנית כתובות, שרתים, ניתוב בין הסניפים ואבטחה. כל הרשת נבנתה ונבדקה ב-Cisco Packet Tracer.</p>
+  <div class="stats">
+    <div class="stat"><b>3</b><span>סניפים</span></div>
+    <div class="stat"><b>5</b><span>מחלקות</span></div>
+    <div class="stat"><b>125</b><span>עמדות קצה</span></div>
+    <div class="stat"><b>6</b><span>VLANs</span></div>
+  </div>
+</div></header>
+
+<section id="about">
+  <h2>על הארגון</h2>
+  <p class="sub">נובה מערכות היא חברה בדויה שמפתחת תוכנה לבתי חולים. המטה בתל אביב, ושני סניפים נוספים בחיפה ובבאר שבע. החברה צריכה רשת יציבה ומאובטחת, כי עובדיה מטפלים במידע רגיש של לקוחות.</p>
+  <div class="grid3">
+    <div class="card"><span class="tag">הדרישה</span><h3>הפרדה בין מחלקות</h3><p>כל מחלקה ברשת משלה, כדי שמחשבי הכספים לא יהיו חשופים לשאר העובדים.</p></div>
+    <div class="card"><span class="tag">הדרישה</span><h3>חיבור בין הסניפים</h3><p>עובדים בחיפה ובבאר שבע ניגשים לשרתים שבמטה כאילו הם יושבים בו.</p></div>
+    <div class="card"><span class="tag">הדרישה</span><h3>אבטחה וניהול</h3><p>גישה לציוד רק דרך SSH ו-VLAN ניהול, ויציאה מבוקרת לאינטרנט.</p></div>
+  </div>
+</section>
+
+<section id="branches">
+  <h2>הסניפים</h2>
+  <p class="sub">בכל סניף נתב, מתגים לפי קומות ונקודות גישה אלחוטיות.</p>
+  <div class="grid3">
+    <div class="card"><span class="tag">מטה · 3 קומות</span><h3>תל אביב</h3>
+      <ul><li>75 עמדות</li><li>הנהלה, כספים, פיתוח, IT</li><li>חדר השרתים של החברה</li></ul></div>
+    <div class="card"><span class="tag">סניף · 2 קומות</span><h3>חיפה</h3>
+      <ul><li>30 עמדות</li><li>מכירות ופיתוח</li><li>מחובר למטה ב-WAN</li></ul></div>
+    <div class="card"><span class="tag">סניף · קומה אחת</span><h3>באר שבע</h3>
+      <ul><li>20 עמדות</li><li>מכירות ותמיכה</li><li>מחובר למטה ב-WAN</li></ul></div>
+  </div>
+</section>
+
+<section id="plan">
+  <h2>תוכנית הכתובות של המטה</h2>
+  <p class="sub">רשת המטה <bdi dir="ltr">192.168.10.0/24</bdi> חולקה בשיטת VLSM. לחצו על סינון כדי לראות רק חלק מהטבלה.</p>
+  <div class="filter" id="filter">
+    <button class="on" data-f="all">הכל</button><button data-f="users">מחלקות עובדים</button><button data-f="infra">תשתית וניהול</button>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>VLAN</th><th>מחלקה</th><th>עמדות</th><th>רשת</th><th>שער ברירת מחדל</th><th>טווח DHCP</th></tr></thead>
+    <tbody id="planBody"></tbody>
+  </table></div>
+</section>
+
+<section id="topology">
+  <h2>טופולוגיה</h2>
+  <p class="sub">לחצו על רכיב בתרשים כדי לקרוא עליו.</p>
+  <div class="topo">
+    <svg viewBox="0 0 900 380" id="svg">
+      <g stroke="#a9b2c3" stroke-width="3">
+        <line x1="450" y1="70" x2="450" y2="160"/>
+        <line x1="450" y1="160" x2="200" y2="250"/><line x1="450" y1="160" x2="700" y2="250"/>
+        <line x1="200" y1="250" x2="700" y2="250" stroke-dasharray="8 6"/>
+        <line x1="450" y1="160" x2="450" y2="320"/>
+        <line x1="200" y1="250" x2="200" y2="330"/><line x1="700" y1="250" x2="700" y2="330"/>
+      </g>
+      <g class="node" data-i="isp"><ellipse cx="450" cy="50" rx="90" ry="34" fill="#efe7d5" stroke="#c9971f" stroke-width="2"/><text x="450" y="56" text-anchor="middle" font-size="16" font-weight="700">ספק אינטרנט (ISP)</text></g>
+      <g class="node" data-i="r-tlv"><circle cx="450" cy="160" r="34" fill="#1e2634" stroke="#c9971f" stroke-width="2"/><text x="450" y="166" text-anchor="middle" fill="#f3ead0" font-size="14" font-weight="700">TLV-R01</text></g>
+      <g class="node" data-i="r-hfa"><circle cx="200" cy="250" r="34" fill="#1e2634" stroke="#c9971f" stroke-width="2"/><text x="200" y="256" text-anchor="middle" fill="#f3ead0" font-size="14" font-weight="700">HFA-R01</text></g>
+      <g class="node" data-i="r-bsh"><circle cx="700" cy="250" r="34" fill="#1e2634" stroke="#c9971f" stroke-width="2"/><text x="700" y="256" text-anchor="middle" fill="#f3ead0" font-size="14" font-weight="700">BSH-R01</text></g>
+      <g class="node" data-i="sw-tlv"><rect x="385" y="300" width="130" height="42" rx="8" fill="#2e5c8a"/><text x="450" y="326" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">מתגי המטה + שרתים</text></g>
+      <g class="node" data-i="sw-hfa"><rect x="140" y="310" width="120" height="42" rx="8" fill="#2e5c8a"/><text x="200" y="336" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">מתגי חיפה</text></g>
+      <g class="node" data-i="sw-bsh"><rect x="640" y="310" width="120" height="42" rx="8" fill="#2e5c8a"/><text x="700" y="336" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">מתג באר שבע</text></g>
+      <text x="450" y="242" text-anchor="middle" font-size="13" fill="#4a5468">OSPF Area 0</text>
+    </svg>
+    <div class="info" id="info">בחרו רכיב בתרשים.</div>
+  </div>
+</section>
+
+<section id="services">
+  <h2>שירותים ואבטחה</h2>
+  <p class="sub">השרתים יושבים במטה ומשרתים את כל הסניפים.</p>
+  <div class="grid3">
+    <div class="card svc"><div class="ic">DHCP</div><div><h3>הקצאת כתובות</h3><p>מאגר כתובות לכל VLAN, בנתב המטה.</p></div></div>
+    <div class="card svc"><div class="ic">DNS</div><div><h3>שמות</h3><p>intranet.nova.local ו-mail.nova.local מפנים לשרתים.</p></div></div>
+    <div class="card svc"><div class="ic">WEB</div><div><h3>אתר פנימי</h3><p>אתר האינטראנט של החברה בשרת ה-HTTP.</p></div></div>
+    <div class="card svc"><div class="ic">SSH</div><div><h3>ניהול מאובטח</h3><p>גישה מרחוק רק ב-SSH ורק מ-VLAN 99.</p></div></div>
+    <div class="card svc"><div class="ic">ACL</div><div><h3>בקרת גישה</h3><p>רק מחלקות הכספים וההנהלה ניגשות לשרת הכספים.</p></div></div>
+    <div class="card svc"><div class="ic">PAT</div><div><h3>יציאה לאינטרנט</h3><p>כל העמדות יוצאות דרך כתובת ציבורית אחת.</p></div></div>
+  </div>
+</section>
+
+<footer>נבנה כתוצר Vibe Coding לפרויקט הגמר · נובה מערכות היא ארגון בדוי · התלמיד/ה: ישראל ישראלי, יב׳ 3</footer>
+
+<script>
+const PLAN = [
+  {vlan:10, name:"הנהלה",  pcs:12, net:"192.168.10.0/27",   gw:"192.168.10.1",   dhcp:"192.168.10.2 – .30",    type:"users"},
+  {vlan:20, name:"כספים",  pcs:25, net:"192.168.10.32/27",  gw:"192.168.10.33",  dhcp:"192.168.10.34 – .62",   type:"users"},
+  {vlan:30, name:"פיתוח",  pcs:50, net:"192.168.10.64/26",  gw:"192.168.10.65",  dhcp:"192.168.10.66 – .126",  type:"users"},
+  {vlan:40, name:"מכירות", pcs:30, net:"192.168.10.128/26", gw:"192.168.10.129", dhcp:"192.168.10.130 – .190", type:"users"},
+  {vlan:50, name:"IT",     pcs:8,  net:"192.168.10.192/28", gw:"192.168.10.193", dhcp:"192.168.10.194 – .206", type:"infra"},
+  {vlan:99, name:"ניהול",  pcs:0,  net:"192.168.99.0/28",   gw:"192.168.99.1",   dhcp:"כתובות קבועות",        type:"infra"}
+];
+const INFO = {
+  "isp":"<b>ספק האינטרנט.</b> נתב המטה מחובר אליו, וכל הארגון יוצא לאינטרנט דרך PAT בנתב המטה.",
+  "r-tlv":"<b>TLV-R01, נתב המטה.</b> מבצע Router on a Stick ל-6 ה-VLANs, משמש שרת DHCP ומריץ OSPF מול שני הסניפים.",
+  "r-hfa":"<b>HFA-R01, נתב חיפה.</b> מחובר למטה בקו WAN, ומקבל ממנו את המסלולים ב-OSPF.",
+  "r-bsh":"<b>BSH-R01, נתב באר שבע.</b> קו WAN למטה, וקו גיבוי לחיפה (קו מקווקו).",
+  "sw-tlv":"<b>מתגי המטה.</b> מתג לכל קומה, מחוברים ב-Trunk. בחדר השרתים: DNS, Web ודואר.",
+  "sw-hfa":"<b>מתגי חיפה.</b> שני מתגים, VLAN למכירות ו-VLAN לפיתוח.",
+  "sw-bsh":"<b>מתג באר שבע.</b> מתג אחד ונקודת גישה אלחוטית מוצפנת ב-WPA2."
+};
+const body = document.getElementById("planBody");
+function drawPlan(f){
+  body.innerHTML = PLAN.filter(r => f==="all" || r.type===f).map(r =>
+    `<tr><td>${r.vlan}</td><td>${r.name}</td><td>${r.pcs||"—"}</td><td class="ip">${r.net}</td><td class="ip">${r.gw}</td><td class="ip">${r.dhcp}</td></tr>`).join("");
+}
+document.querySelectorAll("#filter button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#filter button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); drawPlan(b.dataset.f);
+});
+drawPlan("all");
+document.querySelectorAll(".node").forEach(n => n.onclick = () => document.getElementById("info").innerHTML = INFO[n.dataset.i]);
+
+// מסמן בתפריט את האזור שגוללים אליו
+const links = [...document.querySelectorAll("nav ul a")];
+addEventListener("scroll", () => {
+  let cur = "";
+  document.querySelectorAll("section").forEach(s => { if(scrollY >= s.offsetTop - 120) cur = s.id; });
+  links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#"+cur));
+});
+</script>
+</body>
+</html>

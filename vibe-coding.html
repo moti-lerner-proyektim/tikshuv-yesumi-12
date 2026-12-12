@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>יחידה עצמאית: Vibe Coding בפרויקט הגמר | ליווי פרויקט הגמר בתקשוב — כיתה יב׳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f6f0e3;--cream-2:#efe7d5;--ink:#1e2634;--ink-soft:#4a5468;
+    --gold:#c9971f;--gold-dark:#a97c14;--line:#e2d8c1;--card-bg:#ffffff;
+    --shadow:0 10px 30px rgba(30,38,52,.08);
+    --easy:#2f7d4f;--mid:#a97c14;--hard:#b3402e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--cream);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--line);background:var(--cream);flex-wrap:wrap;gap:10px;}
+  .topbar .site-name{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:18px;}
+  .topbar .crumbs{font-size:14px;color:var(--ink-soft);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .topbar .crumbs a{color:var(--gold-dark);font-weight:600;}
+  footer{border-top:1px solid var(--line);padding:26px 40px;text-align:center;font-size:13px;color:var(--ink-soft);}
+  footer a{color:var(--gold-dark);font-weight:600;}
+
+  .hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 78% 18%,rgba(201,151,31,.38),transparent 55%),linear-gradient(160deg,#151c29 0%,#1e2a3d 45%,#233247 100%);}
+  .hero-inner{position:relative;max-width:1180px;margin:0 auto;padding:60px 40px 48px;}
+  .module-tag{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#1e2634;background:var(--gold);padding:6px 14px;border-radius:999px;margin-bottom:18px;}
+  .hero h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(30px,4.6vw,50px);line-height:1.25;color:#f7f3e8;margin-bottom:16px;}
+  .hero h1 .accent{color:var(--gold);}
+  .hero p{max-width:720px;color:#dfe3ea;font-size:16.5px;line-height:1.8;}
+  .hero-nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;}
+  .hero-nav a{font-size:14px;font-weight:600;color:#f3ead0;border:1px solid rgba(243,234,208,.35);border-radius:999px;padding:7px 16px;}
+  .hero-nav a:hover{background:rgba(201,151,31,.25);}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:54px 40px 0;}
+  .section-head h2{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:28px;border-inline-start:4px solid var(--gold);padding-inline-start:14px;margin-bottom:10px;}
+  .section-intro{color:var(--ink-soft);font-size:15px;max-width:820px;margin-bottom:26px;line-height:1.85;}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;}
+  @media (max-width:1000px){.grid5{grid-template-columns:repeat(3,1fr);}}
+  @media (max-width:820px){.grid3,.grid5{grid-template-columns:1fr 1fr;}}
+  @media (max-width:560px){.grid3,.grid5{grid-template-columns:1fr;} .wrap,.topbar,.hero-inner{padding-inline:20px;}}
+
+  .box{background:var(--card-bg);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);}
+  .box h3{font-family:'Frank Ruhl Libre',serif;font-size:19px;margin-bottom:6px;}
+  .box p,.box li{font-size:14.5px;color:var(--ink-soft);}
+  .box ul{padding-inline-start:18px;margin-top:6px;}
+  .box .big{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:34px;color:var(--gold);line-height:1;}
+
+  /* steps */
+  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media (max-width:820px){.steps{grid-template-columns:1fr;}}
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 18px 18px;position:relative;box-shadow:var(--shadow);}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;inset-inline-start:16px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#f3ead0;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Frank Ruhl Libre',serif;}
+  .step h4{font-family:'Frank Ruhl Libre',serif;font-size:17px;margin:6px 0 4px;}
+  .step p{font-size:14px;color:var(--ink-soft);}
+
+  .rules{background:linear-gradient(135deg,#1e2a3d,#2c3d55);color:#e9e4d6;border-radius:16px;padding:26px 28px;}
+  .rules h3{font-family:'Frank Ruhl Libre',serif;color:var(--gold);font-size:21px;margin-bottom:10px;}
+  .rules ol{padding-inline-start:20px;display:grid;grid-template-columns:1fr 1fr;gap:6px 30px;font-size:14.5px;}
+  @media (max-width:820px){.rules ol{grid-template-columns:1fr;}}
+
+  /* my project form */
+  .myproj{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+  @media (max-width:900px){.myproj{grid-template-columns:1fr;}}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px;}
+  .field input,.field textarea{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;}
+  .field input:focus,.field textarea:focus{outline:2px solid var(--gold);border-color:var(--gold);}
+  .field small{font-size:12px;color:var(--ink-soft);}
+  .saved{font-size:12.5px;color:var(--easy);font-weight:600;min-height:18px;}
+
+  /* prompt box */
+  .prompt{position:relative;background:#fbf7ec;border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:10px;padding:14px 16px 14px 16px;font-size:14px;white-space:pre-wrap;line-height:1.75;}
+  .prompt .ph{background:#fde9b5;color:#6b4e0b;border-radius:4px;padding:0 4px;font-weight:600;}
+  .prompt .filled{background:#e3f1e8;color:#1f5a37;border-radius:4px;padding:0 4px;font-weight:600;}
+  .copy{position:absolute;top:8px;inset-inline-end:8px;font:inherit;font-size:12px;font-weight:700;background:var(--ink);color:#f3ead0;border:none;border-radius:999px;padding:5px 12px;cursor:pointer;}
+  .copy:hover{background:var(--gold-dark);}
+  .prompt{padding-top:38px;}
+
+  /* examples strip */
+  .ex-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease;}
+  .ex-card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(30,38,52,.14);}
+  .ex-top{height:92px;background:linear-gradient(135deg,#1e2a3d,#2c3d55);display:flex;align-items:center;justify-content:center;color:var(--gold);position:relative;}
+  .ex-top svg{width:38px;height:38px;}
+  .ex-top .n{position:absolute;top:8px;left:10px;font-size:11px;color:#f3ead0;background:rgba(15,20,29,.55);padding:3px 9px;border-radius:999px;}
+  .ex-body{padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px;flex:1;}
+  .ex-body b{font-family:'Frank Ruhl Libre',serif;font-size:16px;}
+  .ex-body span{font-size:13px;color:var(--ink-soft);flex:1;}
+  .ex-body em{font-style:normal;font-size:13px;font-weight:700;color:var(--gold-dark);}
+
+  /* filters */
+  .filters{position:sticky;top:0;z-index:5;background:rgba(246,240,227,.96);backdrop-filter:blur(4px);padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .filters input[type=search]{font:inherit;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;min-width:220px;}
+  .filters select{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;}
+  .filters label{font-size:14px;display:flex;align-items:center;gap:6px;}
+  .filters .count{margin-inline-start:auto;font-size:13.5px;color:var(--ink-soft);}
+
+  .group{margin-bottom:40px;}
+  .group-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+  .group-head h3{font-family:'Frank Ruhl Libre',serif;font-size:23px;}
+  .group-head span{font-size:13px;font-weight:700;color:var(--gold-dark);}
+
+  .ideas{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;align-items:start;}
+  @media (max-width:860px){.ideas{grid-template-columns:1fr;}}
+  .idea{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:80px;}
+  .idea.target{outline:3px solid var(--gold);}
+  .idea-main{padding:18px 20px 14px;}
+  .idea-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
+  .idea-num{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:14px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#f3ead0;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .idea h4{font-family:'Frank Ruhl Libre',serif;font-size:19px;flex:1;min-width:150px;}
+  .pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;}
+  .lvl-קל{background:#e3f1e8;color:var(--easy);}
+  .lvl-בינוני{background:#fbf0d6;color:var(--mid);}
+  .lvl-מאתגר{background:#f8e1dc;color:var(--hard);}
+  .pill.live{background:var(--gold);color:#fff;}
+  .idea-desc{font-size:14.5px;color:var(--ink-soft);margin:6px 0 10px;}
+  .idea-meta{font-size:12.5px;color:var(--ink-soft);display:flex;gap:14px;flex-wrap:wrap;}
+  .idea-meta b{color:var(--ink);}
+  .live-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:14px;font-weight:700;color:#fff;background:var(--gold);border-radius:999px;padding:7px 16px;}
+  .live-link:hover{background:var(--gold-dark);}
+  details.guide{border-top:1px solid var(--line);background:#fdfbf6;}
+  details.guide summary{cursor:pointer;list-style:none;padding:12px 20px;font-weight:700;font-size:14.5px;color:var(--gold-dark);display:flex;align-items:center;gap:8px;}
+  details.guide summary::-webkit-details-marker{display:none;}
+  details.guide summary::before{content:"▸";transition:transform .15s;display:inline-block;transform:scaleX(-1);}
+  details.guide[open] summary::before{transform:rotate(90deg);}
+  .guide-body{padding:4px 20px 20px;display:flex;flex-direction:column;gap:14px;}
+  .g-step h5{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+  .g-step h5 i{font-style:normal;font-size:11px;background:var(--ink);color:#f3ead0;border-radius:999px;padding:2px 9px;}
+  .g-check{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;}
+  .g-check li{font-size:14px;color:var(--ink-soft);list-style:none;padding-inline-start:22px;position:relative;margin:3px 0;}
+  .g-check li::before{content:"☐";position:absolute;inset-inline-start:0;color:var(--gold-dark);}
+  .g-book{font-size:13.5px;background:var(--cream-2);border-radius:10px;padding:10px 14px;}
+  .g-book b{color:var(--gold-dark);}
+  .empty{display:none;text-align:center;padding:40px;color:var(--ink-soft);}
+
+  .submit-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+  @media (max-width:900px){.submit-grid{grid-template-columns:1fr;}}
+  .back-row{max-width:1180px;margin:0 auto;padding:40px 40px 60px;}
+  .back-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--gold-dark);}
+  @media print{.filters,.copy,.topbar,.hero-nav{display:none}}
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="crumbs"><a href="https://moti-lerner-proyektim.github.io/">לומדים בעצמי</a> ‹ <a href="index.html">תקשוב יישומי</a> ‹ יחידה עצמאית: Vibe Coding</div>
+    <div class="site-name">תקשוב יישומי · ליווי פרויקט הגמר</div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="module-tag">יחידה עצמאית · תוצר מוסף לפרויקט</span>
+      <h1>Vibe Coding: <span class="accent">בונים כלי אמיתי לרשת שלכם</span></h1>
+      <p>מתארים לבינה המלאכותית במילים מה רוצים לבנות, והיא כותבת את הקוד. אתם מחליטים, בודקים ומשפרים. ביחידה הזאת תמצאו 30 רעיונות לכלים שמתחברים ישירות לנושאי הפרויקט, מדריך פרומפטים שלב אחר שלב לכל רעיון, וחמש דוגמאות עובדות שאפשר לנסות כבר עכשיו.</p>
+      <div class="hero-nav">
+        <a href="#what">מה זה Vibe Coding</a>
+        <a href="#how">איך עובדים</a>
+        <a href="#myproj">הפרויקט שלי ופרומפט הפתיחה</a>
+        <a href="#examples">5 דוגמאות פעילות</a>
+        <a href="#ideas">30 הצעות</a>
+        <a href="#submit">הגשה ותיעוד</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== מה זה ===== -->
+  <div class="wrap" id="what">
+    <div class="section-head"><h2>מה זה Vibe Coding, ולמה בפרויקט שלי?</h2></div>
+    <p class="section-intro">Vibe Coding היא דרך לבנות תוכנה בלי לכתוב את הקוד בעצמכם: אתם כותבים לכלי AI מה אתם רוצים, הוא כותב את הקוד, ואתם בודקים את התוצאה ומבקשים שינויים. אתם מנהלי המוצר, וה-AI הוא המתכנת. התוצר שלכם יהיה קובץ HTML אחד שנפתח בכל דפדפן.</p>
+    <div class="grid3">
+      <div class="box"><div class="big">1</div><h3>מוצר שמשרת את הרשת</h3><p>לא אתר "על הצד", אלא כלי שעוזר לתכנן, להגדיר או להציג את הרשת שבניתם: מחשבון כתובות, מחולל פקודות, אתר תצוגה.</p></div>
+      <div class="box"><div class="big">2</div><h3>הוכחה שהבנתם</h3><p>כדי שהכלי יעבוד נכון, אתם צריכים לבדוק את התוצאות שלו. מי שבודק מחשבון תתי-רשתות, מבין תתי-רשתות.</p></div>
+      <div class="box"><div class="big">3</div><h3>רושם בהגנה</h3><p>כלי עובד שמציג את הרשת שלכם בצורה ויזואלית נראה מצוין בהצגת הפרויקט, ומראה שליטה בכלי AI, מיומנות שהתעשייה מחפשת.</p></div>
+    </div>
+  </div>
+
+  <!-- ===== איך עובדים ===== -->
+  <div class="wrap" id="how">
+    <div class="section-head"><h2>איך עובדים: שישה שלבים</h2></div>
+    <p class="section-intro">אפשר לעבוד עם כל כלי צ'אט שמציג תצוגה מקדימה של הקוד, למשל Canvas ב-Gemini או ב-ChatGPT, או Artifacts ב-Claude. עבדו עם הכלי שבית הספר מאשר לכם.</p>
+    <div class="steps">
+      <div class="step"><h4>בוחרים רעיון</h4><p>בחרו מתוך 30 ההצעות רעיון שמתאים לנושא שהכי חזק אצלכם בפרויקט. אם אתם בספק, התחילו מהצעה ברמה "קל".</p></div>
+      <div class="step"><h4>ממלאים את "הפרויקט שלי"</h4><p>כתבו למטה את שם החברה, הסניפים, המחלקות והרשת. הפרומפטים בדף יתמלאו בנתונים שלכם אוטומטית.</p></div>
+      <div class="step"><h4>פרומפט פתיחה, ואז פרומפט 1</h4><p>מדביקים בצ'אט חדש את פרומפט הפתיחה, ואחריו את פרומפט 1 של הרעיון. מקבלים גרסה ראשונה.</p></div>
+      <div class="step"><h4>בודקים</h4><p>עוברים על רשימת הבדיקה של הרעיון. כל טעות שמצאתם היא פרומפט חדש: תארו מה ראיתם ומה ציפיתם לראות.</p></div>
+      <div class="step"><h4>משפרים בסבבים קטנים</h4><p>פרומפט 2 ופרומפט 3 מוסיפים תכונות. שינוי אחד בכל פעם, ובדיקה אחרי כל שינוי.</p></div>
+      <div class="step"><h4>שומרים ומתעדים</h4><p>שומרים את הקוד כקובץ .html, מצלמים מסך, וכותבים ביומן הפרומפטים מה ביקשתם ומה תיקנתם.</p></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="rules">
+      <h3>כללי זהב ל-Vibe Coding</h3>
+      <ol>
+        <li>שינוי אחד בכל פרומפט. עשרה שינויים ביחד = בלגן.</li>
+        <li>כשמשהו לא עובד: "כשאני לוחץ על X קורה Y, אבל ציפיתי ל-Z".</li>
+        <li>לפני שינוי גדול, שמרו עותק של הגרסה שעובדת.</li>
+        <li>הנתונים בכלי חייבים להיות מהפרויקט שלכם, לא נתוני הדוגמה.</li>
+        <li>ה-AI טועה. כל כתובת, מסכה ופקודה צריך לבדוק בעצמכם.</li>
+        <li>אתם צריכים להסביר בהגנה מה הכלי עושה ואיך. שאלו את ה-AI "תסביר לי את החלק הזה".</li>
+        <li>בלי סיסמאות אמיתיות ובלי פרטים אישיים בתוך הכלי.</li>
+        <li>מתעדים כל פרומפט חשוב ביומן הפרומפטים.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ===== הפרויקט שלי ===== -->
+  <div class="wrap" id="myproj">
+    <div class="section-head"><h2>הפרויקט שלי ופרומפט הפתיחה</h2></div>
+    <p class="section-intro">מלאו את הפרטים פעם אחת. הם נשמרים בדפדפן שלכם בלבד, ומשתלבים בכל הפרומפטים בדף (בצבע ירוק). מה שלא מילאתם יופיע בצהוב, ותצטרכו להשלים אותו לבד בצ'אט.</p>
+    <div class="myproj">
+      <div class="box">
+        <div class="field"><label for="f-company">שם החברה הבדויה</label><input id="f-company" data-ph="שם החברה" placeholder="לדוגמה: נובה מערכות"></div>
+        <div class="field"><label for="f-branches">הסניפים</label><input id="f-branches" data-ph="הסניפים" placeholder="לדוגמה: תל אביב (מטה), חיפה, באר שבע"></div>
+        <div class="field"><label for="f-depts">המחלקות ומספר העמדות</label><textarea id="f-depts" data-ph="המחלקות" rows="2" placeholder="לדוגמה: הנהלה 12, כספים 25, פיתוח 50, מכירות 30, IT 8"></textarea></div>
+        <div class="field"><label for="f-net">כתובת הרשת של הארגון</label><input id="f-net" data-ph="כתובת הרשת" dir="ltr" placeholder="192.168.10.0/24"></div>
+        <div class="field"><label for="f-name">השם שלי והכיתה</label><input id="f-name" data-ph="השם שלי" placeholder="לדוגמה: ישראל ישראלי, יב׳ 3"><small>מופיע רק בפרומפטים שבונים אתר עם שם יוצר.</small></div>
+        <div class="saved" id="saved"></div>
+      </div>
+      <div>
+        <h3 style="font-family:'Frank Ruhl Libre',serif;font-size:19px;margin-bottom:8px;">פרומפט הפתיחה: מדביקים אותו ראשון בכל צ'אט חדש</h3>
+        <div class="prompt" data-prompt="master"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== דוגמאות ===== -->
+  <div class="wrap" id="examples">
+    <div class="section-head"><h2>5 דוגמאות פעילות</h2></div>
+    <p class="section-intro">חמישה מתוך 30 הרעיונות, בנויים ועובדים, לחברה בדויה בשם "נובה מערכות". נסו אותם, ואז פתחו את מדריך הפרומפטים של אותו רעיון וראו איך בונים כזה בעצמכם, עם הנתונים שלכם.</p>
+    <div class="grid5" id="exGrid"></div>
+  </div>
+
+  <!-- ===== 30 הצעות ===== -->
+  <div class="wrap" id="ideas">
+    <div class="section-head"><h2>30 הצעות לתוצר Vibe Coding</h2></div>
+    <p class="section-intro">ההצעות מחולקות לפי נושאי הפרויקט וטופס הבדיקה. לכל הצעה: רמת קושי, זמן משוער, מה מוסיפים לספר הפרויקט, ומדריך פרומפטים בשלושה שלבים עם רשימת בדיקה. "קל" מתאים לכולם, "מאתגר" למי שכבר הצליח בתוצר אחד ורוצה עוד.</p>
+
+    <div class="filters">
+      <input type="search" id="q" placeholder="חיפוש: VLAN, תקציב, חידון...">
+      <select id="fg"><option value="">כל הנושאים</option></select>
+      <select id="fl"><option value="">כל הרמות</option><option>קל</option><option>בינוני</option><option>מאתגר</option></select>
+      <label><input type="checkbox" id="fe"> רק עם דוגמה פעילה</label>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="groups"></div>
+    <div class="empty" id="empty">לא נמצאו הצעות. נסו חיפוש אחר או נקו את הסינון.</div>
+  </div>
+
+  <!-- ===== הגשה ===== -->
+  <div class="wrap" id="submit">
+    <div class="section-head"><h2>הגשה ותיעוד בספר הפרויקט</h2></div>
+    <p class="section-intro">התוצר מצטרף לפרויקט, ולכן צריך לתעד אותו כמו כל חלק אחר. כל שימוש ב-AI נכנס גם להצהרת השימוש בבינה מלאכותית, שבנויה ב<a href="08-sikum-vehagasha.html" style="color:var(--gold-dark);font-weight:700">מודול 8</a>.</p>
+    <div class="submit-grid">
+      <div class="box">
+        <h3>מה מגישים</h3>
+        <ul>
+          <li>קובץ ה-HTML של הכלי, בתיקיית הפרויקט (שם קובץ באנגלית, למשל subnet-calculator.html).</li>
+          <li>בספר הפרויקט: עמוד אחד שמציג את הכלי. מה הוא עושה, לאיזה חלק ברשת הוא קשור, 2–3 צילומי מסך, ואיך בדקתם שהוא נכון.</li>
+          <li>נספח "יומן פרומפטים": הפרומפטים העיקריים, מה השתנה בעקבות כל אחד, ומה תיקנתם בעצמכם.</li>
+          <li>פסקה בהצהרת השימוש בבינה מלאכותית: באיזה כלי השתמשתם ולמה.</li>
+          <li>בהגנה: הדגמה חיה של דקה-שתיים, והסבר של חלק אחד בקוד.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-family:'Frank Ruhl Libre',serif;font-size:19px;margin-bottom:8px;">תבנית ליומן הפרומפטים</h3>
+        <div class="prompt" data-prompt="log"></div>
+        <h3 style="font-family:'Frank Ruhl Libre',serif;font-size:19px;margin:18px 0 8px;">פרומפט לסיום: הסבר הקוד להגנה</h3>
+        <div class="prompt" data-prompt="explain"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="back-row">
+    <a class="back-link" href="index.html">‹ חזרה לכל המודולים</a>
+  </div>
+
+  <footer>
+    חלק מפרויקט <a href="https://moti-lerner-proyektim.github.io/">לומדים בעצמי</a> · מוטי לרנר
+  </footer>
+
+<script src="vibe/ideas-data.js"></script>
+<script>
+const FIXED = {
+master:`אתה עוזר לי, תלמיד/ה בכיתה יב׳ במגמת תקשוב, לבנות כלי קטן בשיטת Vibe Coding, כתוצר נוסף לפרויקט הגמר שלי ברשתות תקשורת.
+על הפרויקט שלי: תכננתי ובניתי ב-Cisco Packet Tracer רשת ארגונית לחברה בדויה בשם [שם החברה].
+הסניפים: [הסניפים].
+המחלקות ומספר העמדות: [המחלקות].
+כתובת הרשת של הארגון: [כתובת הרשת].
+
+כללים טכניים לכל מה שתבנה לי:
+1. קובץ HTML אחד, עם ה-CSS וה-JavaScript בתוכו. בלי שרת, בלי מסד נתונים ובלי ספריות חיצוניות (גופן מ-Google Fonts מותר).
+2. כל הטקסט בעברית, הכיוון מימין לשמאל (dir="rtl"). כתובות IP ופקודות מוצגות משמאל לימין.
+3. עיצוב נקי ומודרני שנראה טוב גם בטלפון.
+4. הערות בעברית בתוך הקוד, שמסבירות כל חלק, כי אני צריך להסביר את הקוד בהגנה.
+5. אחרי כל שינוי, תן לי את הקובץ המלא ולא רק את החלק שהשתנה.
+6. אם משהו בבקשה שלי לא ברור, שאל אותי לפני שאתה כותב קוד.
+אם הבנת, ענה רק "הבנתי, מה בונים?"`,
+log:`יומן פרומפטים — [השם שלי]
+התוצר: (שם הכלי)   |   הכלי שבו השתמשתי: (Gemini / ChatGPT / Claude / אחר)
+
+| # | מה ביקשתי (הפרומפט בקיצור) | מה קיבלתי | מה בדקתי ומה תיקנתי |
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+
+הטעות הכי מעניינת של ה-AI ואיך גיליתי אותה:
+מה למדתי על הרשת שלי תוך כדי בניית הכלי:`,
+explain:`הנה הקוד של הכלי שבנינו. אני צריך להציג אותו בהגנה על הפרויקט.
+1. הסבר לי בשפה פשוטה, ב-5 עד 7 נקודות, מה כל חלק בקוד עושה.
+2. סמן לי את החלק החשוב ביותר (החישוב או הלוגיקה המרכזית) והסבר אותו שורה אחרי שורה.
+3. שאל אותי 5 שאלות שבוחן יכול לשאול על הכלי, וחכה לתשובות שלי לפני שאתה בודק אותן.`
+};
+
+const FIELDS = [...document.querySelectorAll("[data-ph]")];
+const STORE = "vibe12-myproject";
+const saved = JSON.parse(localStorage.getItem(STORE) || "{}");
+FIELDS.forEach(f => { f.value = saved[f.id] || ""; });
+
+function values(){ const v = {}; FIELDS.forEach(f => { if(f.value.trim()) v[f.dataset.ph] = f.value.trim(); }); return v; }
+const esc = t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// מחליף [שם] בערך שהתלמיד מילא. מה שלא מולא נשאר בסוגריים ומסומן בצהוב
+function fillHtml(t){
+  const v = values();
+  return esc(t).replace(/\[([^\]]+)\]/g, (m, k) => v[k] ? `<span class="filled">${esc(v[k])}</span>` : `<span class="ph">[${k}]</span>`);
+}
+function fillText(t){ const v = values(); return t.replace(/\[([^\]]+)\]/g, (m,k) => v[k] || m); }
+
+function promptBox(el, text){
+  el.dataset.raw = text;
+  el.innerHTML = `<button class="copy">העתקה</button>` + fillHtml(text);
+}
+document.addEventListener("click", e => {
+  if(!e.target.classList.contains("copy")) return;
+  const box = e.target.closest(".prompt");
+  navigator.clipboard.writeText(fillText(box.dataset.raw)).then(() => {
+    e.target.textContent = "הועתק ✓"; setTimeout(() => e.target.textContent = "העתקה", 1400);
+  });
+});
+function refreshPrompts(){ document.querySelectorAll(".prompt").forEach(p => promptBox(p, p.dataset.raw)); }
+
+let t;
+FIELDS.forEach(f => f.addEventListener("input", () => {
+  const s = {}; FIELDS.forEach(x => s[x.id] = x.value);
+  localStorage.setItem(STORE, JSON.stringify(s));
+  clearTimeout(t); t = setTimeout(() => { refreshPrompts(); document.getElementById("saved").textContent = "נשמר ✓ הפרומפטים בדף עודכנו"; }, 250);
+}));
+
+document.querySelectorAll("[data-prompt]").forEach(el => promptBox(el, FIXED[el.dataset.prompt]));
+
+// ----- דוגמאות פעילות -----
+const ICONS = {
+  1:'<path d="M3 5h18v14H3z"/><path d="M3 9h18M7 7h.01"/>',
+  5:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/>',
+  10:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  14:'<path d="M4 6l5 6-5 6M11 18h9"/>',
+  29:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5M12 17h.01"/>'
+};
+document.getElementById("exGrid").innerHTML = IDEAS.filter(i => i.ex).map(i => `
+  <a class="ex-card" href="${i.ex}" target="_blank" rel="noopener">
+    <div class="ex-top"><span class="n">הצעה ${i.id}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${ICONS[i.id]||""}</svg></div>
+    <div class="ex-body"><b>${i.title}</b><span>${i.desc.split(".")[0]}.</span><em>לפתיחת הדוגמה ‹</em></div>
+  </a>`).join("");
+
+// ----- 30 הצעות -----
+const fg = document.getElementById("fg");
+GROUPS.forEach(g => fg.insertAdjacentHTML("beforeend", `<option value="${g.id}">${g.name}</option>`));
+
+function ideaCard(i){
+  return `<article class="idea" id="idea-${i.id}">
+    <div class="idea-main">
+      <div class="idea-top"><span class="idea-num">${i.id}</span><h4>${i.title}</h4>
+        <span class="pill lvl-${i.lvl}">${i.lvl}</span>${i.ex ? '<span class="pill live">דוגמה פעילה</span>' : ""}</div>
+      <p class="idea-desc">${esc(i.desc)}</p>
+      <div class="idea-meta"><span><b>זמן משוער:</b> ${i.time}</span></div>
+      ${i.ex ? `<a class="live-link" href="${i.ex}" target="_blank" rel="noopener">פתיחת הדוגמה הפעילה ‹</a>` : ""}
+    </div>
+    <details class="guide">
+      <summary>מדריך פרומפטים לתלמיד</summary>
+      <div class="guide-body">
+        <div class="g-step"><h5><i>שלב 0</i> פתחו צ'אט חדש והדביקו את <a href="#myproj" style="color:var(--gold-dark)">פרומפט הפתיחה</a></h5></div>
+        <div class="g-step"><h5><i>שלב 1</i> בונים את הבסיס</h5><div class="prompt" data-raw=""></div></div>
+        <div class="g-step"><h5><i>שלב 2</i> בודקים לפני שממשיכים</h5>
+          <ul class="g-check">${i.check.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>
+        <div class="g-step"><h5><i>שלב 3</i> משפרים</h5><div class="prompt" data-raw=""></div></div>
+        <div class="g-step"><h5><i>שלב 4</i> מחברים לפרויקט שלי ומסיימים</h5><div class="prompt" data-raw=""></div></div>
+        <div class="g-book"><b>מה מוסיפים לספר הפרויקט:</b> ${esc(i.book)}</div>
+      </div>
+    </details>
+  </article>`;
+}
+
+const groupsEl = document.getElementById("groups");
+groupsEl.innerHTML = GROUPS.map(g => `
+  <section class="group" data-g="${g.id}">
+    <div class="group-head"><h3>${g.name}</h3><span>${g.mod}</span></div>
+    <div class="ideas">${IDEAS.filter(i => i.g === g.id).map(ideaCard).join("")}</div>
+  </section>`).join("");
+IDEAS.forEach(i => {
+  const boxes = document.querySelectorAll(`#idea-${i.id} .prompt`);
+  [i.p1, i.p2, i.p3].forEach((p, k) => promptBox(boxes[k], p));
+});
+
+function applyFilters(){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const g = fg.value, l = document.getElementById("fl").value, e = document.getElementById("fe").checked;
+  let shown = 0;
+  IDEAS.forEach(i => {
+    const text = (i.title + " " + i.desc + " " + i.p1).toLowerCase();
+    const ok = (!q || text.includes(q)) && (!g || i.g === g) && (!l || i.lvl === l) && (!e || i.ex);
+    document.getElementById("idea-" + i.id).style.display = ok ? "" : "none";
+    if(ok) shown++;
+  });
+  document.querySelectorAll(".group").forEach(s => {
+    s.style.display = [...s.querySelectorAll(".idea")].some(x => x.style.display !== "none") ? "" : "none";
+  });
+  document.getElementById("count").textContent = `מוצגות ${shown} מתוך ${IDEAS.length} הצעות`;
+  document.getElementById("empty").style.display = shown ? "none" : "block";
+}
+["q","fl","fe"].forEach(id => document.getElementById(id).addEventListener("input", applyFilters));
+fg.addEventListener("input", applyFilters);
+applyFilters();
+
+// קישור ישיר להצעה (למשל vibe-coding.html#idea-14) פותח את המדריך שלה ומדגיש אותה
+function openFromHash(){
+  const m = location.hash.match(/^#idea-(\d+)$/);
+  if(!m) return;
+  const card = document.getElementById("idea-" + m[1]);
+  if(!card) return;
+  document.querySelectorAll(".idea.target").forEach(x => x.classList.remove("target"));
+  card.classList.add("target");
+  card.querySelector("details").open = true;
+  card.scrollIntoView({behavior:"smooth", block:"start"});
+}
+addEventListener("hashchange", openFromHash);
+openFromHash();
+</script>
+</body>
+</html>

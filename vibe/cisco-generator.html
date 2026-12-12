@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחולל פקודות Cisco למתג ולנתב — דוגמה פעילה</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f6f0e3;--ink:#1e2634;--soft:#4a5468;--gold:#c9971f;--gold-d:#a97c14;--line:#e2d8c1;--bad:#b3402e;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.6}
+  .demo-bar{background:var(--ink);color:#efe7d5;font-size:13px;padding:8px 24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .demo-bar a{color:var(--gold);font-weight:700;text-decoration:none}
+  main{max-width:1180px;margin:0 auto;padding:32px 24px 60px}
+  h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(26px,4vw,38px);margin-bottom:6px}
+  .lead{color:var(--soft);margin-bottom:24px;max-width:75ch}
+  .layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 8px 24px rgba(30,38,52,.06)}
+  .panel h2{font-family:'Frank Ruhl Libre',serif;font-size:19px;margin-bottom:12px;border-inline-start:4px solid var(--gold);padding-inline-start:10px}
+  label{font-size:13px;font-weight:500;color:var(--soft)}
+  input{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;width:100%}
+  input:focus{outline:2px solid var(--gold)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .vrow{display:grid;grid-template-columns:70px 1fr 1.4fr 1.2fr 34px;gap:6px;margin-bottom:6px;align-items:center}
+  .vhead{font-size:12px;color:var(--soft)}
+  .check{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0}
+  .check input{width:auto}
+  button{font:inherit;font-weight:700;border:none;border-radius:999px;padding:8px 18px;cursor:pointer}
+  .btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:var(--gold-d)}
+  .btn-line{background:transparent;border:1px solid var(--line);color:var(--soft)}
+  .btn-x{background:transparent;color:var(--bad);padding:2px 6px;font-size:16px}
+  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tabs button{background:var(--cream);color:var(--soft)}
+  .tabs button.on{background:var(--ink);color:#f3ead0}
+  pre{direction:ltr;text-align:left;background:#151c29;color:#e8e2d0;border-radius:12px;padding:16px;font-family:Consolas,'Courier New',monospace;font-size:13px;line-height:1.55;max-height:560px;overflow:auto;white-space:pre}
+  pre .c{color:#8b95a8} pre .k{color:#f0c35a}
+  .errors{color:var(--bad);font-size:14px;margin-top:8px}
+  .hint{font-size:12.5px;color:var(--soft);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="demo-bar"><span>דוגמה פעילה · יחידת Vibe Coding · ליווי פרויקט הגמר יב׳</span><a href="../vibe-coding.html#idea-14">← חזרה להצעה ולפרומפטים</a></div>
+<main>
+  <h1>מחולל פקודות Cisco</h1>
+  <p class="lead">ממלאים את פרטי המתג, ה-VLANs והפורטים, והפקודות למתג ולנתב (Router on a Stick ו-DHCP) נבנות מיד. מעתיקים ומדביקים ב-CLI של Packet Tracer. כל שינוי בטופס מעדכן את הפקודות.</p>
+
+  <div class="layout">
+    <div>
+      <section class="panel">
+        <h2>פרטי הציוד</h2>
+        <div class="g2">
+          <div><label>שם המתג</label><input id="swName" dir="ltr" value="TLV-F1-SW01"></div>
+          <div><label>שם הנתב</label><input id="rtName" dir="ltr" value="TLV-R01"></div>
+          <div><label>סיסמת enable secret</label><input id="secret" dir="ltr" value="Nova#2026"></div>
+          <div><label>פורט ה-Trunk במתג</label><input id="trunk" dir="ltr" value="g0/1"></div>
+          <div><label>פורט הנתב שמחובר למתג</label><input id="rtPort" dir="ltr" value="g0/0"></div>
+          <div><label>שרת DNS (לא חובה)</label><input id="dns" dir="ltr" value="192.168.99.10"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="optRoas" checked> ליצור פקודות Router on a Stick לנתב</label>
+        <label class="check"><input type="checkbox" id="optDhcp" checked> ליצור מאגרי DHCP בנתב לכל VLAN</label>
+      </section>
+
+      <section class="panel">
+        <h2>VLANs ופורטים</h2>
+        <div class="vrow vhead"><span>מספר</span><span>שם</span><span>רשת (CIDR)</span><span>פורטים במתג</span><span></span></div>
+        <div id="vlans"></div>
+        <button class="btn-line" id="addVlan">+ הוספת VLAN</button>
+        <p class="hint">פורטים: טווח כמו fa0/1-8 או רשימה כמו fa0/1,fa0/5. השער של כל VLAN יהיה הכתובת השמישה הראשונה ברשת.</p>
+        <div class="errors" id="errors"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>הפקודות</h2>
+      <div class="tabs"><button class="on" data-t="sw">מתג</button><button data-t="rt">נתב</button></div>
+      <pre id="out"></pre>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn-gold" id="copy">העתקת הפקודות</button>
+        <button class="btn-line" id="dl">הורדה כקובץ טקסט</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const defaults = [
+  [10,"HANHALA","192.168.10.0/27","fa0/1-4"],
+  [20,"KSAFIM","192.168.10.32/27","fa0/5-8"],
+  [30,"PITUACH","192.168.10.64/26","fa0/9-16"],
+  [40,"MECHIROT","192.168.10.128/26","fa0/17-21"],
+  [50,"IT","192.168.10.192/28","fa0/22-23"],
+  [99,"NIHUL","192.168.99.0/28","fa0/24"]
+];
+const vlansEl = document.getElementById("vlans");
+let tab = "sw";
+
+function addVlan(v=["","","",""]){
+  const r = document.createElement("div");
+  r.className = "vrow";
+  r.innerHTML = `<input class="id" type="number" dir="ltr" value="${v[0]}">
+    <input class="nm" dir="ltr" value="${v[1]}"><input class="net" dir="ltr" value="${v[2]}">
+    <input class="ports" dir="ltr" value="${v[3]}"><button class="btn-x" title="מחיקה">✕</button>`;
+  r.querySelector(".btn-x").onclick = () => { r.remove(); build(); };
+  r.querySelectorAll("input").forEach(i => i.oninput = build);
+  vlansEl.appendChild(r);
+}
+defaults.forEach(addVlan);
+document.getElementById("addVlan").onclick = () => { addVlan(); build(); };
+
+// --- עזרי IP ---
+const ipToInt = ip => ip.split(".").reduce((a,o)=>a*256+Number(o),0);
+const intToIp = n => [24,16,8,0].map(s=>Math.floor(n/2**s)%256).join(".");
+const mask = p => intToIp(2**32 - 2**(32-p));
+function parseCidr(s){
+  const m = s.trim().match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/);
+  if(!m || m[1].split(".").some(o=>o>255) || m[2]<8 || m[2]>30) return null;
+  const p = Number(m[2]), size = 2**(32-p);
+  const net = Math.floor(ipToInt(m[1])/size)*size;
+  return {net, p, size};
+}
+// "fa0/1-8" -> "fa0/1 - 8" ; "fa0/1,fa0/5" -> "fa0/1 , fa0/5"
+function portRange(s){
+  return s.trim().replace(/\s+/g,"").replace(/(\/\d+)-(\d+)/g,"$1 - $2").replace(/,/g," , ");
+}
+
+function build(){
+  const v = id => document.getElementById(id).value.trim();
+  const errs = [];
+  const seen = new Set();
+  const vlans = [...vlansEl.querySelectorAll(".vrow")].map(r => ({
+    id: Number(r.querySelector(".id").value),
+    name: r.querySelector(".nm").value.trim().toUpperCase().replace(/\s+/g,"_"),
+    cidr: r.querySelector(".net").value, ports: r.querySelector(".ports").value
+  })).filter(x => x.id || x.name);
+
+  vlans.forEach(x => {
+    if(!(x.id>=2 && x.id<=1001)) errs.push(`VLAN ${x.id||"?"}: מספר VLAN צריך להיות בין 2 ל-1001 (VLAN 1 שמור כברירת מחדל).`);
+    if(seen.has(x.id)) errs.push(`VLAN ${x.id} מופיע פעמיים.`); seen.add(x.id);
+    if(!x.name) errs.push(`VLAN ${x.id}: חסר שם.`);
+    x.n = parseCidr(x.cidr);
+    if(!x.n) errs.push(`VLAN ${x.id}: הרשת "${x.cidr}" לא בפורמט 192.168.10.0/27.`);
+  });
+  document.getElementById("errors").innerHTML = errs.map(e=>"• "+e).join("<br>");
+
+  // ----- מתג -----
+  let sw = `! ===== מתג ${v("swName")} =====\nenable\nconfigure terminal\nhostname ${v("swName")}\nenable secret ${v("secret")}\nno ip domain-lookup\n!\n`;
+  vlans.forEach(x => { sw += `vlan ${x.id}\n name ${x.name}\nexit\n`; });
+  sw += "!\n";
+  vlans.filter(x=>x.ports.trim()).forEach(x => {
+    sw += `interface range ${portRange(x.ports)}\n description ${x.name}\n switchport mode access\n switchport access vlan ${x.id}\nexit\n`;
+  });
+  sw += `!\ninterface ${v("trunk")}\n description TRUNK-TO-${v("rtName")}\n switchport mode trunk\nexit\n!\nend\nwrite memory\n`;
+
+  // ----- נתב -----
+  let rt = `! ===== נתב ${v("rtName")} =====\nenable\nconfigure terminal\nhostname ${v("rtName")}\nenable secret ${v("secret")}\nno ip domain-lookup\n!\n`;
+  const ok = vlans.filter(x=>x.n);
+  if(document.getElementById("optRoas").checked){
+    rt += `interface ${v("rtPort")}\n no shutdown\nexit\n!\n`;
+    ok.forEach(x => {
+      rt += `interface ${v("rtPort")}.${x.id}\n description ${x.name}\n encapsulation dot1Q ${x.id}\n ip address ${intToIp(x.n.net+1)} ${mask(x.n.p)}\nexit\n`;
+    });
+    rt += "!\n";
+  }
+  if(document.getElementById("optDhcp").checked){
+    ok.forEach(x => {
+      const gw = intToIp(x.n.net+1);
+      rt += `ip dhcp excluded-address ${gw}\nip dhcp pool ${x.name}\n network ${intToIp(x.n.net)} ${mask(x.n.p)}\n default-router ${gw}\n`;
+      if(v("dns")) rt += ` dns-server ${v("dns")}\n`;
+      rt += "exit\n";
+    });
+    rt += "!\n";
+  }
+  rt += "end\nwrite memory\n";
+
+  window._out = {sw, rt};
+  show();
+}
+
+function show(){
+  const txt = window._out[tab];
+  const esc = t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  document.getElementById("out").innerHTML = esc(txt).split("\n").map(l =>
+    l.startsWith("!") ? `<span class="c">${l}</span>` :
+    /^(interface|vlan|ip dhcp pool|hostname)/.test(l) ? `<span class="k">${l}</span>` : l).join("\n");
+}
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); tab = b.dataset.t; show();
+});
+document.querySelectorAll("input").forEach(i => { i.oninput = build; i.onchange = build; });
+document.getElementById("copy").onclick = () => navigator.clipboard.writeText(window._out[tab]).then(()=>{
+  const b = document.getElementById("copy"); b.textContent="הועתק ✓"; setTimeout(()=>b.textContent="העתקת הפקודות",1500);
+});
+document.getElementById("dl").onclick = () => {
+  const name = tab==="sw" ? document.getElementById("swName").value : document.getElementById("rtName").value;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([window._out[tab]], {type:"text/plain"}));
+  a.download = name + ".txt"; a.click();
+};
+build();
+</script>
+</body>
+</html>
