@@ -143,6 +143,23 @@
   @media (max-width:900px){.submit-grid{grid-template-columns:1fr;}}
   .back-row{max-width:1180px;margin:0 auto;padding:40px 40px 60px;}
   .back-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--gold-dark);}
+  /* מדריך לסיום */
+  .in-link{color:var(--gold-dark);font-weight:700;}
+  .mini-h{font-family:'Frank Ruhl Libre',serif;font-size:19px;margin-bottom:8px;}
+  .part-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:40px 0 18px;}
+  .part-head .tag{font-size:12.5px;font-weight:700;background:var(--ink);color:#f3ead0;border-radius:999px;padding:4px 13px;}
+  .part-head h3{font-family:'Frank Ruhl Libre',serif;font-size:23px;}
+  .stack{display:flex;flex-direction:column;gap:20px;}
+  .box .g-check{border:none;background:none;padding:4px 0 0;}
+  .book-map{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:0 !important;}
+  .book-map li{font-size:14px;color:var(--ink-soft);background:#fdfbf6;border:1px solid var(--line);border-radius:8px;padding:7px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .book-map li small{font-size:12px;color:var(--gold-dark);font-weight:700;white-space:nowrap;}
+  .book-map li.new{background:#fbf0d6;border-color:var(--gold);color:var(--ink);font-weight:700;}
+  .book-map li.touch{border-style:dashed;border-color:var(--gold);}
+  .demo{list-style:none;display:flex;flex-direction:column;gap:11px;margin-top:10px;padding:0 !important;}
+  .demo li{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start;}
+  .demo .tm{font-size:12px;font-weight:700;background:var(--gold);color:#fff;border-radius:999px;padding:3px 0;text-align:center;margin-top:2px;}
+  .demo b{color:var(--ink);}
   @media print{.filters,.copy,.topbar,.hero-nav{display:none}}
 </style>
 </head>
@@ -165,6 +182,7 @@
         <a href="#examples">5 דוגמאות פעילות</a>
         <a href="#ideas">30 הצעות</a>
         <a href="#submit">הגשה ותיעוד</a>
+        <a href="#final">לסיום: ספר ובחינה</a>
       </div>
     </div>
   </section>
@@ -262,10 +280,10 @@
         <h3>מה מגישים</h3>
         <ul>
           <li>קובץ ה-HTML של הכלי, בתיקיית הפרויקט (שם קובץ באנגלית, למשל subnet-calculator.html).</li>
-          <li>בספר הפרויקט: עמוד אחד שמציג את הכלי. מה הוא עושה, לאיזה חלק ברשת הוא קשור, 2–3 צילומי מסך, ואיך בדקתם שהוא נכון.</li>
+          <li>בספר הפרויקט: פרק קצר שמציג את הכלי. מה הוא עושה, לאיזה חלק ברשת הוא קשור, 2–3 צילומי מסך, ואיך בדקתם שהוא נכון (<a class="in-link" href="#final">תבנית מלאה במדריך לסיום</a>).</li>
           <li>נספח "יומן פרומפטים": הפרומפטים העיקריים, מה השתנה בעקבות כל אחד, ומה תיקנתם בעצמכם.</li>
           <li>פסקה בהצהרת השימוש בבינה מלאכותית: באיזה כלי השתמשתם ולמה.</li>
-          <li>בהגנה: הדגמה חיה של דקה-שתיים, והסבר של חלק אחד בקוד.</li>
+          <li>בבחינה: הדגמה חיה של דקה-שתיים, והסבר של חלק אחד בקוד (<a class="in-link" href="#final">איך מתכוננים</a>).</li>
         </ul>
       </div>
       <div>
@@ -274,6 +292,105 @@
         <h3 style="font-family:'Frank Ruhl Libre',serif;font-size:19px;margin:18px 0 8px;">פרומפט לסיום: הסבר הקוד להגנה</h3>
         <div class="prompt" data-prompt="explain"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- ===== מדריך לסיום: ספר הפרויקט ובחינה ===== -->
+  <div class="wrap" id="final">
+    <div class="section-head"><h2>מדריך לסיום: הכלי בספר הפרויקט ובבחינה</h2></div>
+    <p class="section-intro">הכלי מוכן ועובד? נשארו שני דברים. להכניס אותו לספר הפרויקט כך שהבוחן יבין מה הוא עושה גם בלי לפתוח אותו, ולהתכונן להציג אותו בבחינה בשתי דקות.</p>
+
+    <div class="part-head"><span class="tag">חלק א׳</span><h3>מכניסים את הכלי לספר הפרויקט</h3></div>
+    <div class="steps">
+      <div class="step"><h4>נועלים גרסה סופית</h4><p>שומרים את הקוד האחרון כקובץ .html עם שם באנגלית, בתיקיית הפרויקט ליד קובץ ה-Packet Tracer. פותחים אותו פעם אחרונה ועוברים שוב על רשימת הבדיקה של הרעיון.</p></div>
+      <div class="step"><h4>מצלמים 2–3 מסכים</h4><p>מסך הפתיחה של הכלי, הכלי כשהוא מציג את הנתונים של הרשת שלכם, ותוצאה אחת שבדקתם בעצמכם. בלי נתוני הדוגמה של "נובה מערכות".</p></div>
+      <div class="step"><h4>כותבים את הפרק</h4><p>פרק קצר, עמוד עד שניים, לפי התבנית שלמטה. מקומו אחרי פרקי ה-NAT (סעיפים 70–71) ולפני הסיכום והרפלקציה (סעיף 72).</p></div>
+      <div class="step"><h4>מוסיפים נספח</h4><p>את <a class="in-link" href="#submit">יומן הפרומפטים</a> מצרפים כנספח בסוף הספר, אחרי הביבליוגרפיה.</p></div>
+      <div class="step"><h4>מעדכנים שלושה מקומות</h4><p>תוכן העניינים (סעיף 2), פסקה בסיכום והרפלקציה על מה שלמדתם מבניית הכלי (סעיף 72), ושורה בהצהרת השימוש בבינה מלאכותית (סעיף 73).</p></div>
+      <div class="step"><h4>בודקים התאמה</h4><p>כל כתובת, שם ומספר שמופיעים בכלי חייבים להיות זהים לטבלאות בספר ולמה שמוגדר ב-Packet Tracer. סתירה בין הכלי לספר בולטת לבוחן מיד.</p></div>
+    </div>
+
+    <div class="submit-grid" style="margin-top:26px;">
+      <div class="box">
+        <h3>איפה הכלי יושב בספר</h3>
+        <ol class="book-map">
+          <li>פרקי הפרויקט <small>סעיפים 1–71</small></li>
+          <li class="new">פרק: תוצר מוסף — Vibe Coding <small>חדש</small></li>
+          <li class="touch">סיכום ורפלקציה <small>סעיף 72 · + פסקה</small></li>
+          <li class="touch">הצהרת שימוש בבינה מלאכותית <small>סעיף 73 · + שורה</small></li>
+          <li>תודות <small>סעיף 74</small></li>
+          <li>ביבליוגרפיה <small>סעיף 75</small></li>
+          <li class="new">נספח: יומן פרומפטים <small>חדש</small></li>
+        </ol>
+        <p style="margin-top:10px;font-size:13.5px;">את הפרק החדש ואת הנספח מוסיפים גם לתוכן העניינים (סעיף 2).</p>
+      </div>
+      <div>
+        <h3 class="mini-h">תבנית לפרק בספר הפרויקט</h3>
+        <div class="prompt" data-prompt="chapter"></div>
+      </div>
+    </div>
+
+    <div class="part-head"><span class="tag">חלק ב׳</span><h3>מראים את הכלי לבוחן</h3></div>
+    <p class="section-intro">בבחינה העיקר הוא הרשת שבניתם. הכלי הוא תוספת שמראה שאתם מבינים את הרשת לעומק, ולכן ההצגה שלו קצרה וממוקדת: עד שתי דקות.</p>
+    <div class="submit-grid">
+      <div class="stack">
+        <div class="box">
+          <h3>לפני יום הבחינה</h3>
+          <ul class="g-check">
+            <li>בררתם עם המורה מראש על איזה מחשב תציגו ומה מותר להביא לחדר הבחינה.</li>
+            <li>הקובץ שמור בשלושה מקומות: בתיקיית הפרויקט, בדיסק און קי, ובענן או במייל לעצמכם.</li>
+            <li>פתחתם את הקובץ במחשב אחר, בלי אינטרנט, והוא עובד.</li>
+            <li>בחרתם "קלט מנצח": נתון אמיתי מהרשת שלכם, שבדקתם לבד ואתם יודעים מה התוצאה הנכונה שלו.</li>
+            <li>תרגלתם את ההדגמה בקול רם, עם שעון, עד שתי דקות.</li>
+            <li>עשיתם סימולציית בוחן עם ה-AI (הפרומפט בהמשך) ועניתם בלי להציץ.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>ביום הבחינה</h3>
+          <ul>
+            <li>לפני שמתחילים, פותחים את הכלי בלשונית בדפדפן ליד Packet Tracer, כדי לא לחפש אותו באמצע.</li>
+            <li>מציגים קודם את הרשת. את הכלי מראים כשמגיעים לנושא שהוא קשור אליו, למשל טבלאות הכתובות, או בסוף ההצגה.</li>
+            <li>משפט פתיחה: "בניתי גם כלי מוסף שקשור ל... אפשר להראות אותו בשתי דקות?"</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>שאלות שבוחן עשוי לשאול</h3>
+          <ul>
+            <li>מה הכלי עושה, ולמה בחרת דווקא בו?</li>
+            <li>איך בדקת שהתוצאות שלו נכונות?</li>
+            <li>מה ה-AI עשה, ומה עשית אתה?</li>
+            <li>תסביר לי את החלק הזה בקוד.</li>
+            <li>מה יקרה אם אכניס נתון שגוי?</li>
+            <li>מה היית משפר בגרסה הבאה?</li>
+          </ul>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="box">
+          <h3>ההדגמה בשתי דקות</h3>
+          <ol class="demo">
+            <li><span class="tm">15 שנ׳</span><span><b>הבעיה.</b> משפט אחד: איזה צורך ברשת שלכם הכלי פותר.</span></li>
+            <li><span class="tm">45 שנ׳</span><span><b>הדגמה חיה.</b> מכניסים את "הקלט המנצח" ומראים את התוצאה.</span></li>
+            <li><span class="tm">20 שנ׳</span><span><b>השוואה.</b> מראים שהתוצאה זהה לטבלה בספר או למה שמוגדר ב-Packet Tracer.</span></li>
+            <li><span class="tm">20 שנ׳</span><span><b>טעות של ה-AI.</b> טעות אחת שמצאתם בבדיקה, ואיך תיקנתם אותה.</span></li>
+            <li><span class="tm">20 שנ׳</span><span><b>הקוד.</b> פותחים את הקוד (בדפדפן: Ctrl+U) ומסבירים את החלק המרכזי בעזרת ההערות שבתוכו.</span></li>
+          </ol>
+        </div>
+        <div>
+          <h3 class="mini-h">סימולציית בוחן: מתרגלים עם ה-AI</h3>
+          <div class="prompt" data-prompt="exam"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rules" style="margin-top:24px;">
+      <h3>ארבעה כללים לבחינה</h3>
+      <ol>
+        <li>אומרים את האמת: "ה-AI כתב את הקוד. אני הגדרתי מה לבנות, בדקתי ותיקנתי." לא טוענים שכתבתם את הקוד בעצמכם.</li>
+        <li>משהו לא עובד? לא מתקנים בזמן הבחינה. פותחים את פרק הכלי בספר, מראים את צילומי המסך ומסבירים מה הכלי עושה ואיך בדקתם אותו.</li>
+        <li>מדברים על הרשת, לא על העיצוב. מה שחשוב הוא שהתוצאות נכונות ושייכות לפרויקט שלכם.</li>
+        <li>לא מאריכים. אם הבוחן רוצה לשמוע עוד, הוא ישאל.</li>
+      </ol>
     </div>
   </div>
 
@@ -315,7 +432,44 @@ log:`יומן פרומפטים — [השם שלי]
 explain:`הנה הקוד של הכלי שבנינו. אני צריך להציג אותו בהגנה על הפרויקט.
 1. הסבר לי בשפה פשוטה, ב-5 עד 7 נקודות, מה כל חלק בקוד עושה.
 2. סמן לי את החלק החשוב ביותר (החישוב או הלוגיקה המרכזית) והסבר אותו שורה אחרי שורה.
-3. שאל אותי 5 שאלות שבוחן יכול לשאול על הכלי, וחכה לתשובות שלי לפני שאתה בודק אותן.`
+3. שאל אותי 5 שאלות שבוחן יכול לשאול על הכלי, וחכה לתשובות שלי לפני שאתה בודק אותן.`,
+chapter:`פרק: תוצר מוסף — (שם הכלי)
+מאת: [השם שלי]   |   הפרויקט: רשת ארגונית לחברת [שם החברה]
+
+1. מה הכלי עושה
+(2–3 שורות: מה הכלי עושה, למי הוא עוזר, ולמה הוא נחוץ ברשת של החברה.)
+
+2. הקשר לפרויקט
+הכלי קשור לפרק (שם הפרק) ולסעיפים (מספרים) בטופס הבדיקה. הנתונים שבו לקוחים מ(שם הטבלה בספר).
+
+3. איך משתמשים בכלי
+צילום מסך 1 — מסך הפתיחה. כיתוב: (מה רואים)
+צילום מסך 2 — הכלי עם הנתונים של הרשת שלי. כיתוב: (מה רואים)
+צילום מסך 3 — תוצאה שבדקתי. כיתוב: (מה רואים)
+
+4. איך בדקתי שהכלי נכון
+קלט: (נתון מהרשת שלי)  ←  פלט הכלי: (...)  ←  התוצאה הנכונה לפי (טבלה בספר / Packet Tracer / חישוב ידני): (...)
+טעות שמצאתי ב-AI ואיך תיקנתי אותה: (...)
+
+5. מה עשה ה-AI ומה עשיתי אני
+ה-AI כתב את הקוד לפי הבקשות שלי.
+אני בחרתי את הרעיון, הגדרתי מה הכלי צריך לעשות, בדקתי את התוצאות וביקשתי תיקונים.
+החלטה אחת שקיבלתי בעצמי: (...)
+
+6. מגבלות ושיפורים
+(מה הכלי עדיין לא יודע לעשות, ומה הייתי מוסיף בגרסה הבאה.)
+
+7. איפה הכלי נמצא
+שם הקובץ: (למשל subnet-calculator.html), בתיקיית הפרויקט.
+יומן הפרומפטים: בנספח בסוף הספר.`,
+exam:`אני תלמיד/ה בכיתה יב׳ ומתכונן/ת לבחינת הבגרות בתקשוב. בפרויקט בניתי רשת ארגונית לחברה בדויה בשם [שם החברה], ובניתי גם כלי מוסף בשיטת Vibe Coding. הקוד של הכלי מצורף בסוף ההודעה.
+שחק את תפקיד הבוחן:
+1. בקש ממני להציג את הכלי בשתי דקות. אני אכתוב את מה שהייתי אומר בבחינה. חכה עד שאסיים.
+2. שאל אותי 6 שאלות, אחת בכל פעם, וחכה לתשובה שלי לפני השאלה הבאה: מה הכלי עושה, איך בדקתי שהוא נכון, מה ה-AI עשה ומה עשיתי אני, חלק אחד בקוד, מה קורה כשמכניסים נתון שגוי, ואיך הכלי קשור לרשת שלי.
+3. אחרי כל תשובה תן משוב קצר: מה היה טוב ומה חסר. אל תענה במקומי.
+4. בסוף כתוב לי 3 דברים לשפר לפני הבחינה.
+
+(הדביקו כאן את הקוד של הכלי)`
 };
 
 const FIELDS = [...document.querySelectorAll("[data-ph]")];
