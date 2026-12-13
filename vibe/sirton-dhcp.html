@@ -93,6 +93,7 @@
   .controls.voice{margin-top:10px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:14px}
   .vmsg{font-size:13px;color:var(--soft)}
   .vmsg.bad{color:#b3402e;font-weight:600}
+  .vlink{font-size:14px;font-weight:700;color:var(--gold-d);text-decoration:none;margin-inline-start:auto}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--soft)}
   .chips button.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
@@ -109,7 +110,7 @@
 </style>
 </head>
 <body>
-<div class="demo-bar"><span>דוגמה פעילה · יחידת Vibe Coding · ליווי פרויקט הגמר יב׳</span><a href="../vibe-coding.html#video">← חזרה לפרומפטים של הסרטון</a></div>
+<div class="demo-bar"><span>דוגמה פעילה · יחידת Vibe Coding · ליווי פרויקט הגמר יב׳</span><a href="../vibe-coding.html#video">← חזרה ליצירת סרטוני הדרכה</a></div>
 <main>
   <h1>סרטון הסבר: איך מחשב מקבל כתובת IP?</h1>
   <p class="lead">סרטון של 2:50 דקות על DHCP, שנבנה כולו מהפרומפטים ביחידה: קודם תסריט, אחר כך אנימציה. הדוגמאות לקוחות מהרשת של החברה הבדויה "נובה מערכות". לחצו "הפעלה" כדי לצפות, או "מצב הקלטה" כדי להפוך אותו לקובץ וידאו. הקריינות משתמשת בקול העברי של הדפדפן, והקולות הטבעיים ביותר נמצאים ב-Microsoft Edge.</p>
@@ -277,11 +278,12 @@
     <button id="bRec" class="rec">⏺ מצב הקלטה</button>
   </div>
   <div class="controls voice">
-    <label><input type="checkbox" id="narrOn"> 🔊 קריינות</label>
+    <label>🔊 קריינות <select id="narrMode" aria-label="סוג הקריינות"><option value="off">בלי קול</option><option value="tts">קול ממוחשב</option></select></label>
     <select id="voiceSel" aria-label="בחירת קול"></select>
     <label>מהירות <select id="rateSel"><option value="0.9">0.9</option><option value="1">1</option><option value="1.1" selected>1.1</option><option value="1.2">1.2</option></select></label>
     <label><input type="checkbox" id="teachOn" checked> דמות המורה</label>
     <span class="vmsg" id="voiceMsg"></span>
+    <a class="vlink" href="kli-haklata.html?preset=dhcp">🎙 הקלטת הקריינות בקול שלכם</a>
   </div>
   <div class="chips" id="chips"></div>
   <p class="hint">מקלדת: <kbd>רווח</kbd> הפעלה ועצירה · <kbd>←</kbd> סצנה הבאה · <kbd>→</kbd> סצנה קודמת · <kbd>Esc</kbd> יציאה ממסך מלא</p>
@@ -292,7 +294,7 @@
       <ol>
         <li>לוחצים "מצב הקלטה". הבמה עוברת למסך מלא, ואחרי ספירה לאחור הסרטון מתחיל מההתחלה.</li>
         <li>מקליטים את המסך. ב-Windows: <kbd>Win+Alt+R</kbd> מתחיל ועוצר הקלטה (Xbox Game Bar), ו-<kbd>Win+Alt+M</kbd> מדליק את המיקרופון. אפשר גם Clipchamp או תוכנה אחרת שבית הספר מאשר.</li>
-        <li>עם "קריינות" דלוקה, הקול של הסרטון נקלט בהקלטה, והמיקרופון נשאר כבוי. רוצים להקריא בקול שלכם? מכבים את הקריינות ומדליקים את המיקרופון.</li>
+        <li>הקול של הסרטון נקלט בהקלטת המסך, לכן המיקרופון נשאר כבוי.</li>
         <li>גוזרים את ההתחלה והסוף ושומרים כקובץ MP4.</li>
       </ol>
     </section>
@@ -302,7 +304,7 @@
         <li>פרומפט 1: תסריט של 9 סצנות, 170 שניות. כל עובדה ופקודה נבדקה מול חומרי המודולים לפני שהמשכנו.</li>
         <li>פרומפט 2: אנימציה ב-HTML ו-SVG, עם שעון אחד שמנהל את כל הסצנות.</li>
         <li>פרומפט 3: תיקוני תזמון וגודל טקסט.</li>
-        <li>פרומפט 4: קריינות בעברית ודמות של מורה בפינה. הפה של הדמות זז כשהקריינות מדברת.</li>
+        <li>פרומפט 4: הקול המוקלט ודמות של מורה בפינה, שהפה שלה זז כשמדברים. את הקול מקליטים ב<a href="kli-haklata.html?preset=dhcp">כלי ההקלטה</a>. בדוגמה יש גם קול ממוחשב לגיבוי.</li>
       </ul>
       <p style="margin-top:8px;font-size:14px"><a href="../vibe-coding.html#video">לפרומפטים ולבחירת נושא משלכם ‹</a></p>
     </section>
@@ -579,7 +581,7 @@ function render(t){
   if(html !== lastCap){ capEl.innerHTML = `<span>${html}</span>`; lastCap = html; }
 
   // פקדים
-  $("time").textContent = fmt(t) + " / " + fmt(TOTAL);
+  $("time").textContent = mode === "rec" ? fmt(p2r(t)) + " / " + fmt(REC.total) : fmt(t) + " / " + fmt(TOTAL);
   if(!seeking) $("seek").value = t;
   chips.forEach((b, k) => b.classList.toggle("on", k === i));
 }
@@ -605,9 +607,45 @@ function speak(ch){
 // מתחילים את המשפט הנוכחי מההתחלה, כדי שהקול והתמונה יהיו מסונכרנים
 function snap(){ t = chunkAt(t).start + .001; spokenKey = null; }
 
+/* ===== קול מוקלט: קובץ אחד + זמן ההתחלה של כל משפט =====
+   בין תחילת משפט לתחילת המשפט הבא, הזמן המתוכנן של הסרטון נמתח או מתכווץ
+   לפי ההקלטה. כך כל כתובית ואנימציה מגיעות בדיוק כשהמשפט נאמר. */
+const CH = [];
+SCENES.forEach(sc => sc.cap.forEach((c, k) => CH.push({ps: sc.start + sc.capT[k], pe: sc.start + (k + 1 < sc.cap.length ? sc.capT[k + 1] : sc.dur)})));
+let REC = null, mode = "off", modeTouched = false;
+function segR(j){ return [REC.times[j].start, j + 1 < CH.length ? REC.times[j + 1].start : REC.total]; }
+function r2p(tr){
+  if(tr <= REC.times[0].start) return 0;
+  let j = CH.length - 1; while(j > 0 && tr < REC.times[j].start) j--;
+  const [rs, re] = segR(j), c = CH[j];
+  return Math.min(c.pe, c.ps + (tr - rs) * (c.pe - c.ps) / Math.max(.01, re - rs));
+}
+function p2r(tp){
+  let j = CH.length - 1; while(j > 0 && tp < CH[j].ps) j--;
+  const [rs, re] = segR(j), c = CH[j];
+  return rs + (tp - c.ps) * (re - rs) / Math.max(.01, c.pe - c.ps);
+}
+async function loadRecording(){
+  try{
+    const r = await fetch("kol-dhcp/zmanim.json", {cache:"no-cache"});
+    if(!r.ok) return;
+    const times = await r.json();
+    if(!Array.isArray(times) || times.length !== CH.length) return;
+    const audio = new Audio("kol-dhcp/kol.mp3"); audio.preload = "auto";
+    await new Promise((res, rej) => { audio.onloadedmetadata = res; audio.onerror = rej; });
+    REC = {audio, times, total: audio.duration};
+    audio.onended = () => { if(mode === "rec"){ playing = false; t = TOTAL - .001; updateBtn(); } };
+    narrMode.insertAdjacentHTML("afterbegin", '<option value="rec">הקול של המורה</option>');
+    if(!modeTouched) setMode("rec");
+  }catch(e){}
+}
+
 const tMouth = $("tMouth"), tSmile = $("tSmile"), tEyes = $("tEyes");
 function frame(now){
-  if(playing){
+  if(playing && mode === "rec"){
+    // הקול הוא השעון: הזמן בסרטון נגזר מהמקום בהקלטה
+    t = Math.min(r2p(REC.audio.currentTime), TOTAL - .001);
+  } else if(playing){
     let nt = t + (now - last) / 1000;
     if(narr){
       const ch = chunkAt(t);
@@ -625,7 +663,8 @@ function frame(now){
   }
   last = now; render(t);
   // הפה זז כשיש דיבור, והעיניים מצמצות כל כמה שניות
-  const talking = playing && (narr ? speakingNow : true);
+  let talking = playing && (narr ? speakingNow : true);
+  if(mode === "rec"){ const tr = REC.audio.currentTime; talking = playing && REC.times.some(x => tr >= x.start && tr <= x.end); }
   const sec = now / 1000;
   const open = talking ? 2 + 7 * Math.abs(Math.sin(sec * 13 + Math.sin(sec * 3.1) * 2)) : 1.5;
   tMouth.setAttribute("ry", open.toFixed(2));
@@ -634,12 +673,19 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function updateBtn(){ $("bPlay").textContent = playing ? "⏸ עצירה" : "▶ הפעלה"; }
-function play(){ if(t >= TOTAL - .01) t = 0; if(narr) snap(); playing = true; last = performance.now(); updateBtn(); }
-function pause(){ playing = false; stopSpeech(); updateBtn(); }
-function go(i){ t = SCENES[clamp(i, 0, SCENES.length - 1)].start + .01; stopSpeech(); }
+function play(){
+  if(t >= TOTAL - .01) t = 0;
+  if(mode === "rec"){ REC.audio.currentTime = p2r(t); REC.audio.play(); }
+  else if(narr) snap();
+  playing = true; last = performance.now(); updateBtn();
+}
+function pause(){ playing = false; stopSpeech(); if(REC) REC.audio.pause(); updateBtn(); }
+function syncAudio(){ if(mode === "rec") REC.audio.currentTime = p2r(t); }
+function go(i){ t = SCENES[clamp(i, 0, SCENES.length - 1)].start + .01; stopSpeech(); syncAudio(); }
 
 /* ===== בחירת קול עברי: קודם קולות טבעיים (Edge), אחר כך כל קול עברי ===== */
-const voiceSel = $("voiceSel"), voiceMsg = $("voiceMsg"), narrOn = $("narrOn");
+const voiceSel = $("voiceSel"), voiceMsg = $("voiceMsg"), narrMode = $("narrMode");
+const ttsOpt = narrMode.querySelector('option[value="tts"]');
 let hebVoices = [];
 function rankVoice(v){
   let r = 0;
@@ -648,39 +694,47 @@ function rankVoice(v){
   if(/asaf|carmit/i.test(v.name)) r += 2;
   return r;
 }
+function voiceNote(){
+  if(mode === "rec"){ voiceMsg.className = "vmsg"; voiceMsg.textContent = "מושמעת הקריינות שהוקלטה."; return; }
+  if(mode === "off"){ voiceMsg.className = "vmsg"; voiceMsg.textContent = ""; return; }
+  if(voice && rankVoice(voice) < 10){
+    // רק קול ישן של Windows (Asaf) או קול לא טבעי: מזהירים וממליצים על Edge
+    voiceMsg.className = "vmsg bad";
+    voiceMsg.textContent = "הקול העברי בדפדפן הזה (" + voice.name.replace(/ - .*$/, "").replace(/^Microsoft /, "") + ") ישן ומבטא עברית לא טוב. לקול טבעי, פתחו את הדף ב-Microsoft Edge ובחרו Hila או Avri.";
+  } else { voiceMsg.className = "vmsg"; voiceMsg.textContent = "הכתוביות מוקראות בזמן הסרטון."; }
+}
+function setMode(m){
+  stopSpeech(); if(REC) REC.audio.pause();
+  mode = m; narr = m === "tts"; narrMode.value = m;
+  voiceSel.disabled = $("rateSel").disabled = !narr;
+  voiceSel.style.display = $("rateSel").parentElement.style.display = narr ? "" : "none";
+  if(playing){ if(m === "rec"){ REC.audio.currentTime = p2r(t); REC.audio.play(); } else if(narr) snap(); }
+  voiceNote();
+}
 function loadVoices(){
   hebVoices = speechSynthesis.getVoices().filter(v => /^(he|iw)/i.test(v.lang)).sort((a, b) => rankVoice(b) - rankVoice(a));
   voiceSel.innerHTML = hebVoices.map((v, k) => `<option value="${k}">${v.name.replace(/ - .*$/, "")}</option>`).join("");
   if(hebVoices.length){
-    voice = hebVoices[0];
-    narrOn.disabled = false; voiceSel.disabled = false;
-    if(!narrOn.dataset.touched){ narrOn.checked = true; narr = true; }
-    if(rankVoice(voice) < 10){
-      // רק קול ישן של Windows (Asaf) או קול לא טבעי: מזהירים וממליצים על Edge
-      voiceMsg.className = "vmsg bad";
-      voiceMsg.textContent = "הקול העברי בדפדפן הזה (" + voice.name.replace(/ - .*$/, "").replace(/^Microsoft /, "") + ") ישן ומבטא עברית לא טוב. לקול טבעי, פתחו את הדף ב-Microsoft Edge ובחרו Hila או Avri.";
-    } else {
-      voiceMsg.className = "vmsg"; voiceMsg.textContent = "הכתוביות מוקראות בזמן הסרטון.";
-    }
+    voice = hebVoices[0]; ttsOpt.disabled = false;
+    if(!modeTouched && mode === "off") setMode("tts"); else voiceNote();
   } else {
-    narrOn.checked = false; narrOn.disabled = true; voiceSel.disabled = true; narr = false;
+    ttsOpt.disabled = true; if(mode === "tts") setMode("off");
     voiceMsg.className = "vmsg bad";
-    voiceMsg.textContent = "לא נמצא בדפדפן הזה קול בעברית. פתחו את הדף ב-Microsoft Edge, שבו יש קולות עבריים טבעיים.";
+    voiceMsg.textContent = "לא נמצא בדפדפן הזה קול בעברית. פתחו את הדף ב-Microsoft Edge, או הקליטו קריינות בקול שלכם.";
   }
 }
+setMode("off");
 if(hasTTS){ loadVoices(); speechSynthesis.addEventListener("voiceschanged", loadVoices); }
-else { narrOn.disabled = true; voiceSel.disabled = true; voiceMsg.className = "vmsg bad"; voiceMsg.textContent = "הדפדפן הזה לא תומך בהקראה. פתחו את הדף ב-Microsoft Edge או ב-Chrome."; }
-narrOn.onchange = () => {
-  narrOn.dataset.touched = 1; narr = narrOn.checked;
-  if(!narr) stopSpeech(); else if(playing) snap();
-};
-voiceSel.onchange = () => { voice = hebVoices[+voiceSel.value] || null; if(playing && narr){ stopSpeech(); snap(); } };
+else { ttsOpt.disabled = true; voiceMsg.className = "vmsg bad"; voiceMsg.textContent = "הדפדפן הזה לא תומך בהקראה ממוחשבת."; }
+narrMode.onchange = () => { modeTouched = true; setMode(narrMode.value); };
+voiceSel.onchange = () => { voice = hebVoices[+voiceSel.value] || null; voiceNote(); if(playing && narr){ stopSpeech(); snap(); } };
 $("rateSel").onchange = e => { rate = +e.target.value; if(playing && narr){ stopSpeech(); snap(); } };
+loadRecording();
 $("teachOn").onchange = e => stage.classList.toggle("noteach", !e.target.checked);
 
 /* ===== פקדים ===== */
 const seek = $("seek"); seek.max = TOTAL;
-seek.addEventListener("input", () => { seeking = true; t = +seek.value; stopSpeech(); });
+seek.addEventListener("input", () => { seeking = true; t = +seek.value; stopSpeech(); syncAudio(); });
 seek.addEventListener("change", () => { seeking = false; if(playing && narr) snap(); });
 $("bPlay").onclick = () => playing ? pause() : play();
 $("bNext").onclick = () => go(sceneAt(t) + 1);

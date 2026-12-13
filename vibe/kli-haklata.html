@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>כלי הקלטה: הקריינות של סרטון ההדרכה שלי</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f6f0e3;--ink:#1e2634;--soft:#4a5468;--gold:#c9971f;--gold-d:#a97c14;--line:#e2d8c1;--ok:#2f7d4f;--bad:#b3402e;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.6}
+  .demo-bar{background:var(--ink);color:#efe7d5;font-size:13px;padding:8px 24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .demo-bar a{color:var(--gold);font-weight:700;text-decoration:none}
+  main{max-width:1000px;margin:0 auto;padding:28px 24px 80px}
+  h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+  .lead{color:var(--soft);margin-bottom:18px;max-width:78ch}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px;box-shadow:0 8px 24px rgba(30,38,52,.06)}
+  .panel h2{font-family:'Frank Ruhl Libre',serif;font-size:20px;margin-bottom:8px;border-inline-start:4px solid var(--gold);padding-inline-start:10px}
+  .panel li{font-size:14.5px;color:var(--soft);margin:3px 0}
+  .panel ul{padding-inline-start:20px}
+  .hint{font-size:13.5px;color:var(--soft)}
+  kbd{font-family:Consolas,monospace;background:var(--cream);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:13px}
+  textarea{width:100%;font:inherit;font-size:15px;line-height:1.7;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;min-height:170px;resize:vertical}
+  textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .row-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  button{font:inherit;font-weight:700;border:none;border-radius:999px;padding:8px 18px;cursor:pointer}
+  .btn-gold{background:var(--gold);color:#fff} .btn-gold:hover{background:var(--gold-d)}
+  .btn-ink{background:var(--ink);color:#f3ead0}
+  .btn-line{background:#fff;border:1px solid var(--line);color:var(--soft)}
+  button:disabled{opacity:.45;cursor:default}
+
+  .bar{position:sticky;top:0;z-index:5;background:rgba(246,240,227,.97);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);
+       padding:12px 0;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .stat{font-size:15px} .stat b{font-size:18px} .stat.over b{color:var(--bad)}
+  .meter{width:120px;height:10px;border-radius:5px;background:#e9e1cf;overflow:hidden}
+  .meter i{display:block;height:100%;width:0;background:var(--ok)}
+  .msg{font-size:14px;font-weight:600} .msg.bad{color:var(--bad)} .msg.ok{color:var(--ok)}
+
+  .row{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+  .row.sel{outline:3px solid var(--gold);border-color:var(--gold)}
+  .row.done .num{background:var(--ok)}
+  .row.recording{background:#fff4f2;outline-color:var(--bad)}
+  .row.playing{background:#f1f8f3}
+  .num{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#f3ead0;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .txt p{font-size:19px;line-height:1.55}
+  .act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .act .rec{background:var(--bad);color:#fff;min-width:122px}
+  .act .rec.stop{background:var(--ink)}
+  .dur{font-family:Consolas,monospace;font-size:14px;min-width:58px;text-align:center}
+  @media (max-width:640px){.row{grid-template-columns:38px 1fr}.act{grid-column:1/-1;justify-content:flex-start}}
+
+  .prompt{position:relative;background:#fbf7ec;border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:10px;padding:38px 16px 14px;font-size:14px;white-space:pre-wrap;line-height:1.75;margin-top:10px}
+  .copy{position:absolute;top:8px;inset-inline-end:8px;font-size:12px;padding:5px 12px;background:var(--ink);color:#f3ead0}
+  .empty{color:var(--soft);text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<div class="demo-bar"><span>כלי הקלטה · יחידת Vibe Coding · ליווי פרויקט הגמר יב׳</span><a href="../vibe-coding.html#video">← חזרה ליצירת סרטוני הדרכה</a></div>
+<main>
+  <h1>הקלטת הקריינות של הסרטון שלי</h1>
+  <p class="lead">מדביקים את טקסט הקריינות מהתסריט, ומקליטים משפט אחרי משפט בקול שלכם. הכלי חותך את השקט בהתחלה ובסוף של כל משפט, מחבר הכול לקובץ קול אחד, ורושם את הזמן של כל משפט. עם הקובץ והזמנים, ה-AI מחבר את הקול לסרטון (פרומפט 4 ביחידה). ההקלטות נשמרות רק בדפדפן הזה, גם אחרי רענון.</p>
+
+  <section class="panel">
+    <h2>1. הטקסט של הקריינות</h2>
+    <p class="hint">משפט בכל שורה, בסדר של הסרטון. אפשר להעתיק מהתסריט שה-AI כתב. שורות ריקות לא נספרות.</p>
+    <textarea id="script" placeholder="למשל:&#10;מחשב חדש מתחבר לרשת. איך הוא מקבל כתובת IP?&#10;בשלוש דקות: ארבע הודעות ושתי פקודות."></textarea>
+    <div class="row-btns">
+      <button class="btn-ink" id="bApply">עדכון רשימת המשפטים</button>
+      <button class="btn-line" id="bPreset">טעינת דוגמה: סרטון DHCP</button>
+      <span class="hint" id="scriptInfo"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. מקליטים</h2>
+    <ul>
+      <li>חדר שקט, ואם יש, אוזניות עם מיקרופון. הדפדפן יבקש אישור להשתמש במיקרופון.</li>
+      <li>קוראים בקצב רגוע, כמו בשיעור. מותר לחכות רגע אחרי הלחיצה, את השקט הכלי חותך.</li>
+      <li>מקלדת: <kbd>R</kbd> מתחיל ועוצר הקלטה של המשפט המסומן, ואחרי העצירה עוברים לבא. <kbd>P</kbd> משמיע. <kbd>↑</kbd> <kbd>↓</kbd> בוחרים משפט.</li>
+    </ul>
+  </section>
+
+  <div class="bar">
+    <span class="stat" id="stCount"></span>
+    <span class="stat" id="stTime"></span>
+    <span class="meter" title="עוצמת המיקרופון"><i id="meter"></i></span>
+    <span class="msg" id="msg"></span>
+  </div>
+  <div id="list"></div>
+
+  <section class="panel" style="margin-top:22px">
+    <h2>3. שומעים ומורידים</h2>
+    <div class="row-btns">
+      <button class="btn-line" id="bPlayAll" disabled>▶ השמעת הכול ברצף</button>
+      <button class="btn-gold" id="bWav" disabled>⬇ הורדת קובץ הקול (kol.wav)</button>
+      <button class="btn-line" id="bZip" disabled>⬇ קול + זמנים בקובץ ZIP (לשליחה)</button>
+      <button class="btn-line" id="bClear">מחיקת כל ההקלטות</button>
+    </div>
+    <p class="hint" style="margin-top:10px">שמרו את kol.wav באותה תיקייה של קובץ הסרטון שלכם. אחר כך העתיקו את הפרומפט שלמטה, עם הזמנים שכבר נמצאים בו, לאותו צ'אט שבו בניתם את הסרטון.</p>
+    <div class="prompt" id="p4"><button class="copy" id="bCopy">העתקה</button><span id="p4text"></span></div>
+  </section>
+</main>
+
+<script>
+/* ===== דוגמה: הקריינות של סרטון ה-DHCP ===== */
+const PRESET_DHCP = `מחשב חדש מתחבר לרשת. איך הוא מקבל כתובת IP, בלי שאף אחד יקליד אותה?
+בשלוש דקות: ארבע הודעות ושתי פקודות.
+כדי לתקשר ברשת, כל מחשב צריך ארבעה נתונים: כתובת IP, מסכת רשת, שער ברירת מחדל ושרת DNS.
+להקליד אותם ידנית בחמישים מחשבים זה איטי, ומזמין טעויות.
+את העבודה הזאת עושה שרת DHCP.
+שלב ראשון: Discover. למחשב עוד אין כתובת, ולכן הוא שולח הודעת שידור לכל הרשת: יש כאן שרת DHCP?
+כתובת המקור היא 0.0.0.0, והיעד הוא 255.255.255.255, כלומר כולם ברשת המקומית.
+המתג מעביר את ההודעה לכל הפורטים. המחשב השני מתעלם ממנה, והשרת עונה.
+שלב שני: Offer. שרת ה-DHCP מציע כתובת פנויה מהמאגר שלו, למשל 192.168.20.21,
+ואיתה גם את המסכה, את השער ואת הכתובת של שרת ה-DNS.
+שלב שלישי: Request. המחשב מבקש את הכתובת שהוצעה לו.
+גם הבקשה נשלחת בשידור, כדי שאם יש ברשת עוד שרתי DHCP, הם יידעו שההצעה שלהם לא נבחרה.
+שלב רביעי: Acknowledge. השרת מאשר, והמחשב מגדיר לעצמו את הכתובת לתקופת חכירה.
+יחד, ארבע ההודעות נקראות DORA, לפי האות הראשונה של כל אחת מהן.
+לא כל כתובת מתאימה לחלוקה. השער, השרתים והמדפסות צריכים כתובות קבועות, ולכן שומרים להם טווח שלא מחולק.
+כשהנתב משמש כשרת DHCP, עושים את זה בפקודה ip dhcp excluded-address.
+בשרת DHCP ייעודי, פשוט מתחילים את המאגר אחרי הטווח השמור. בפרויקט שלכם: עשרים כתובות בכל רשת מקומית.
+ומה קורה כששרת ה-DHCP יושב ברשת אחרת, למשל ב-VLAN של השרתים?
+נתב לא מעביר הודעות שידור, ולכן ה-Discover נעצר אצלו.
+הפתרון: הפקודה ip helper-address, על ממשק הנתב שפונה אל המחשבים. הנתב קולט את השידור ושולח אותו ישירות לשרת.
+לסיכום: ארבע הודעות, DORA. טווח שמור לכתובות הקבועות. ו-helper-address כשהשרת ברשת אחרת.
+בדקו ב-Packet Tracer: בחרו DHCP בהגדרות ה-IP של המחשב, וודאו שהוא קיבל כתובת מהטווח הנכון.`;
+
+const GAP = 0.45, LIMIT = 180;
+const $ = id => document.getElementById(id);
+const esc = t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const ltr = s => esc(s);
+const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+function msg(t, cls = ""){ $("msg").textContent = t; $("msg").className = "msg " + cls; }
+
+/* ===== שמירה בדפדפן: הטקסט ב-localStorage, ההקלטות ב-IndexedDB לפי נוסח המשפט ===== */
+let db;
+function openDB(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("kli-haklata", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("clips");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+function store(mode){ return db.transaction("clips", mode).objectStore("clips"); }
+const CLIPS = {};           // נוסח המשפט ← {blob, type}
+const DEC = new Map();      // נוסח המשפט ← קטע קול מפוענח וחתוך
+async function loadClips(){
+  await new Promise(res => {
+    const r = store("readonly").openCursor();
+    r.onsuccess = () => { const c = r.result; if(c){ CLIPS[c.key] = c.value; c.continue(); } else res(); };
+    r.onerror = () => res();
+  });
+}
+const putClip = (text, v) => new Promise(res => { const r = store("readwrite").put(v, text); r.onsuccess = r.onerror = () => res(); });
+
+/* ===== משפטים ===== */
+let LINES = [], sel = 0;
+function readScript(){
+  LINES = $("script").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  try{ localStorage.setItem("kli-haklata-script", $("script").value); }catch(e){}
+  $("scriptInfo").textContent = LINES.length ? `${LINES.length} משפטים` : "";
+  sel = Math.max(0, Math.min(sel, LINES.length - 1));
+  draw();
+}
+function draw(){
+  if(!LINES.length){ $("list").innerHTML = `<div class="empty">הדביקו למעלה את טקסט הקריינות ולחצו "עדכון רשימת המשפטים".</div>`; refresh(); return; }
+  $("list").innerHTML = LINES.map((s, k) => `<div class="row" data-k="${k}">
+      <div class="num">${k + 1}</div>
+      <div class="txt"><p>${ltr(s)}</p></div>
+      <div class="act"><button class="rec">⏺ הקלטה</button><button class="btn-line play" title="השמעה">▶</button><span class="dur"></span></div>
+    </div>`).join("");
+  refresh();
+}
+const rowEl = k => document.querySelector(`.row[data-k="${k}"]`);
+function refresh(){
+  let n = 0, total = 0;
+  LINES.forEach((s, k) => {
+    const r = rowEl(k); if(!r) return;
+    const c = CLIPS[s], d = DEC.get(s);
+    r.classList.toggle("done", !!c); r.classList.toggle("sel", k === sel);
+    r.querySelector(".play").disabled = !c;
+    const isRec = r.classList.contains("recording"), rb = r.querySelector(".rec");
+    rb.textContent = isRec ? "⏹ עצירה" : c ? "⏺ הקלטה מחדש" : "⏺ הקלטה"; rb.classList.toggle("stop", isRec);
+    r.querySelector(".dur").textContent = d ? d.dur.toFixed(1) + " שנ׳" : c ? "…" : "—";
+    if(c){ n++; if(d) total += d.dur + GAP; }
+  });
+  $("stCount").innerHTML = `הוקלטו <b>${n}</b> מתוך ${LINES.length}`;
+  $("stTime").innerHTML = `אורך: <b>${fmt(total)}</b> (עד 3:00)`;
+  $("stTime").classList.toggle("over", total > LIMIT);
+  const all = LINES.length && n === LINES.length;
+  ["bPlayAll","bWav","bZip"].forEach(id => $(id).disabled = !all);
+  drawPrompt();
+}
+function select(k, scroll = true){
+  if(!LINES.length) return;
+  sel = Math.max(0, Math.min(LINES.length - 1, k)); refresh();
+  if(scroll) rowEl(sel).scrollIntoView({block:"center", behavior:"smooth"});
+}
+
+/* ===== מיקרופון והקלטה ===== */
+const MIME = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+let actx = null, stream = null, recorder = null, recIdx = -1, player = null;
+function ctx(){ if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); return actx; }
+async function mic(){
+  if(stream) return stream;
+  stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+  const an = ctx().createAnalyser(); an.fftSize = 1024;
+  ctx().createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize);
+  (function meter(){
+    an.getFloatTimeDomainData(buf); let s = 0; for(const v of buf) s += v * v;
+    $("meter").style.width = Math.min(100, Math.sqrt(s / buf.length) * 400) + "%";
+    requestAnimationFrame(meter);
+  })();
+  return stream;
+}
+// מפענח את ההקלטה וחותך שקט בהתחלה ובסוף
+async function decode(text){
+  if(DEC.has(text)) return DEC.get(text);
+  const c = CLIPS[text]; if(!c) return null;
+  try{
+    const ab = await ctx().decodeAudioData(await c.blob.arrayBuffer());
+    const sr = ab.sampleRate, ch = ab.getChannelData(0);
+    const win = Math.round(sr * .02), thr = .02;
+    let a = 0, b = ch.length;
+    const loud = i => { let m = 0; for(let j = i; j < Math.min(i + win, ch.length); j++) m = Math.max(m, Math.abs(ch[j])); return m > thr; };
+    while(a < ch.length && !loud(a)) a += win;
+    while(b > a && !loud(Math.max(0, b - win))) b -= win;
+    a = Math.max(0, a - Math.round(sr * .15)); b = Math.min(ch.length, b + Math.round(sr * .18));
+    if(b <= a){ a = 0; b = ch.length; }
+    const d = {data: ch.slice(a, b), sr, dur: (b - a) / sr};
+    DEC.set(text, d); return d;
+  }catch(e){ return null; }
+}
+async function startRec(k){
+  if(recorder || !LINES.length) return;
+  try{ await mic(); }catch(e){ msg("אין גישה למיקרופון. אשרו את המיקרופון בדפדפן ונסו שוב.", "bad"); return; }
+  if(ctx().state === "suspended") await ctx().resume();
+  const parts = [];
+  recorder = new MediaRecorder(stream, MIME ? {mimeType:MIME} : undefined);
+  recIdx = k;
+  recorder.ondataavailable = e => { if(e.data.size) parts.push(e.data); };
+  recorder.onstop = async () => {
+    const text = LINES[recIdx], type = recorder.mimeType || MIME || "audio/webm";
+    CLIPS[text] = {blob: new Blob(parts, {type}), type};
+    DEC.delete(text);
+    await putClip(text, CLIPS[text]);
+    await decode(text);
+    rowEl(recIdx).classList.remove("recording");
+    recorder = null; const next = recIdx + 1; recIdx = -1;
+    msg("נשמר ✓", "ok"); refresh(); refreshTimes();
+    if(next < LINES.length) select(next);
+  };
+  recorder.start();
+  rowEl(k).classList.add("recording"); refresh();
+  msg("מקליט… קראו את המשפט ולחצו עצירה", "bad");
+}
+function stopRec(){ if(recorder && recorder.state === "recording") recorder.stop(); }
+function stopPlayer(){ if(player){ player.pause(); player = null; } document.querySelectorAll(".row.playing").forEach(r => r.classList.remove("playing")); }
+function playOne(k){ const c = CLIPS[LINES[k]]; if(!c) return; stopPlayer(); player = new Audio(URL.createObjectURL(c.blob)); player.play(); }
+
+/* ===== חיבור לקובץ אחד + זמנים ===== */
+async function build(){
+  const segs = [];
+  for(const s of LINES){ const d = await decode(s); if(!d) throw new Error("missing"); segs.push(d); }
+  const sr = segs[0].sr, gap = Math.round(GAP * sr);
+  const len = segs.reduce((a, d) => a + d.data.length + gap, 0);
+  const out = new Float32Array(len); const times = [];
+  let pos = 0, peak = 0;
+  segs.forEach((d, k) => {
+    out.set(d.data, pos);
+    times.push({n: k + 1, start: pos / sr, end: (pos + d.data.length) / sr, text: LINES[k]});
+    pos += d.data.length + gap;
+  });
+  for(const v of out) peak = Math.max(peak, Math.abs(v));
+  const gain = peak > 0 ? Math.min(4, .89 / peak) : 1;
+  // חצי מקצב הדגימה: מספיק לדיבור, והקובץ קטן פי שניים
+  const half = new Float32Array(Math.floor(len / 2));
+  for(let i = 0; i < half.length; i++) half[i] = (out[2 * i] + out[2 * i + 1]) / 2 * gain;
+  return {wav: wavBlob(half, Math.round(sr / 2)), times, total: len / sr};
+}
+function wavBlob(f32, sr){
+  const buf = new ArrayBuffer(44 + f32.length * 2), v = new DataView(buf);
+  const w = (o, s) => { for(let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + f32.length * 2, true); w(8, "WAVE"); w(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, f32.length * 2, true);
+  for(let i = 0; i < f32.length; i++){ const s = Math.max(-1, Math.min(1, f32[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
+  return new Blob([buf], {type:"audio/wav"});
+}
+const timesText = times => times.map(t => `${t.n}. ${t.start.toFixed(2)}–${t.end.toFixed(2)} שנ׳: ${t.text}`).join("\n");
+
+let lastTimes = null;
+function drawPrompt(){
+  const times = lastTimes ? timesText(lastTimes) : "(הזמנים יופיעו כאן אחרי שכל המשפטים יוקלטו)";
+  $("p4text").textContent = `הקלטתי את הקריינות בקול שלי. הקובץ kol.wav נמצא באותה תיקייה של קובץ הסרטון. אלה הזמנים של כל משפט בהקלטה (התחלה–סוף, בשניות):
+${times}
+
+עדכן את הסרטון:
+1. הוסף נגן לקובץ kol.wav (תגית audio, בלי Web Audio API). השעון של הסרטון נקבע לפי זמן האודיו: הפעלה, עצירה, דילוג וגרירה של פס הזמן מזיזים גם את הקול.
+2. כל כתובית מופיעה בדיוק בזמן שבו אני אומר אותה, לפי הזמנים. משך כל סצנה נקבע לפי המשפטים שלה, והאנימציות בתוכה נמתחות או מתכווצות בהתאם.
+3. בפינה הימנית התחתונה: דמות מקורית של מורה, פנים בתוך עיגול, ציור SVG פשוט. הפה שלה זז רק בזמנים שבהם אני מדבר, והיא ממצמצת מדי פעם. הכתוביות מפנות לה מקום, ויש כפתור להסתרת הדמות.
+4. "מצב הקלטה" מתחיל גם את הקול מההתחלה.
+תן לי את הקובץ המלא.`;
+}
+async function refreshTimes(){
+  if(!LINES.length || !LINES.every(s => CLIPS[s])){ lastTimes = null; drawPrompt(); return; }
+  try{ const b = await build(); lastTimes = b.times; drawPrompt(); }catch(e){ lastTimes = null; }
+}
+function download(blob, name){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+
+/* ZIP בלי דחיסה */
+const CRC = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u){ let c = 0xFFFFFFFF; for(let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files){
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for(const f of files){
+    const nm = enc.encode(f.name), d = f.data, crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, d);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + d.length;
+  }
+  const size = cen.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], {type:"application/zip"});
+}
+
+/* ===== אירועים ===== */
+$("bApply").onclick = () => { readScript(); refreshTimes(); };
+$("bPreset").onclick = () => {
+  if($("script").value.trim() && !confirm("להחליף את הטקסט שבתיבה בטקסט של סרטון ה-DHCP?")) return;
+  $("script").value = PRESET_DHCP; readScript(); refreshTimes();
+};
+$("list").addEventListener("click", e => {
+  const r = e.target.closest(".row"); if(!r) return; const k = +r.dataset.k;
+  if(e.target.closest(".rec")){ if(recorder) stopRec(); else { select(k, false); startRec(k); } return; }
+  if(e.target.closest(".play")){ playOne(k); select(k, false); return; }
+  if(!recorder) select(k, false);
+});
+document.addEventListener("keydown", e => {
+  if(e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  const key = e.key.toLowerCase();
+  if(key === "r" || key === "ר"){ e.preventDefault(); recorder ? stopRec() : startRec(sel); }
+  if(key === "p" || key === "פ"){ e.preventDefault(); playOne(sel); }
+  if(e.key === "ArrowDown" && !recorder){ e.preventDefault(); select(sel + 1); }
+  if(e.key === "ArrowUp" && !recorder){ e.preventDefault(); select(sel - 1); }
+});
+$("bPlayAll").onclick = async () => {
+  if(player){ stopPlayer(); $("bPlayAll").textContent = "▶ השמעת הכול ברצף"; return; }
+  const b = await build(); lastTimes = b.times; drawPrompt();
+  player = new Audio(URL.createObjectURL(b.wav)); player.play();
+  $("bPlayAll").textContent = "⏹ עצירה";
+  const tick = () => {
+    if(!player){ return; }
+    const tt = player.currentTime;
+    document.querySelectorAll(".row").forEach((r, k) => r.classList.toggle("playing", !!b.times[k] && tt >= b.times[k].start && tt < b.times[k].end + GAP));
+    if(player.ended){ stopPlayer(); $("bPlayAll").textContent = "▶ השמעת הכול ברצף"; return; }
+    requestAnimationFrame(tick);
+  };
+  tick();
+};
+$("bWav").onclick = async () => { const b = await build(); lastTimes = b.times; drawPrompt(); download(b.wav, "kol.wav"); msg("kol.wav ירד לתיקיית ההורדות", "ok"); };
+$("bZip").onclick = async () => {
+  const b = await build(); lastTimes = b.times; drawPrompt();
+  const enc = new TextEncoder();
+  download(makeZip([
+    {name:"kol.wav", data:new Uint8Array(await b.wav.arrayBuffer())},
+    {name:"zmanim.txt", data:enc.encode(timesText(b.times))},
+    {name:"zmanim.json", data:enc.encode(JSON.stringify(b.times.map(t => ({start:+t.start.toFixed(3), end:+t.end.toFixed(3), text:t.text})), null, 1))}
+  ]), "kol-vezmanim.zip");
+  msg("kol-vezmanim.zip ירד לתיקיית ההורדות", "ok");
+};
+$("bCopy").onclick = () => navigator.clipboard.writeText($("p4text").textContent).then(() => { $("bCopy").textContent = "הועתק ✓"; setTimeout(() => $("bCopy").textContent = "העתקה", 1400); });
+$("bClear").onclick = async () => {
+  if(!Object.keys(CLIPS).length || !confirm("למחוק את כל ההקלטות מהדפדפן?")) return;
+  await new Promise(res => { const r = store("readwrite").clear(); r.onsuccess = r.onerror = () => res(); });
+  for(const k in CLIPS) delete CLIPS[k]; DEC.clear(); lastTimes = null; refresh(); msg("");
+};
+
+(async () => {
+  if(!window.MediaRecorder || !navigator.mediaDevices) msg("הדפדפן הזה לא תומך בהקלטה. פתחו את הדף ב-Edge או ב-Chrome.", "bad");
+  try{ db = await openDB(); await loadClips(); }catch(e){ msg("לא ניתן לשמור הקלטות בדפדפן הזה.", "bad"); }
+  let saved = ""; try{ saved = localStorage.getItem("kli-haklata-script") || ""; }catch(e){}
+  if(new URLSearchParams(location.search).get("preset") === "dhcp" && !saved.trim()) saved = PRESET_DHCP;
+  $("script").value = saved; readScript();
+  const first = LINES.findIndex(s => !CLIPS[s]); if(first > 0) select(first, false);
+  for(const s of LINES) if(CLIPS[s]) await decode(s);
+  refresh(); refreshTimes();
+})();
+</script>
+</body>
+</html>
