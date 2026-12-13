@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>סרטון הסבר: איך מחשב מקבל כתובת IP (DHCP) — דוגמה פעילה</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f6f0e3;--ink:#1e2634;--soft:#4a5468;--gold:#c9971f;--gold-d:#a97c14;--line:#e2d8c1;
+        --sky:#efe7d5;--teal:#2bb3a3;--green:#3fbf74;--red:#e05263;--mute:#8a93a3;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.6}
+  .demo-bar{background:var(--ink);color:#efe7d5;font-size:13px;padding:8px 24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .demo-bar a{color:var(--gold);font-weight:700;text-decoration:none}
+  main{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+  h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+  .lead{color:var(--soft);margin-bottom:20px;max-width:78ch}
+
+  /* ===== הבמה: 16:9, כל הגדלים יחסיים לרוחב הבמה (cqw) ===== */
+  .fs{position:relative}
+  .fs:fullscreen{display:flex;align-items:center;justify-content:center;background:#000;cursor:none}
+  .stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:16px;container-type:inline-size;
+         color:var(--sky);box-shadow:0 14px 40px rgba(30,38,52,.25);
+         background:radial-gradient(ellipse at 82% 8%,rgba(201,151,31,.22),transparent 55%),linear-gradient(160deg,#121925,#1c2738 55%,#223047);}
+  .fs:fullscreen .stage{width:min(100vw,177.78vh);border-radius:0;box-shadow:none}
+  .stage svg{position:absolute;inset:0;width:100%;height:100%}
+  .ov{position:absolute;opacity:0;visibility:hidden}
+  .ltr{direction:ltr;unicode-bidi:isolate;font-family:Consolas,'Courier New',monospace}
+
+  .s-title{top:3.4%;right:2.6%;font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:2.5cqw;color:var(--gold)}
+  .dora{top:3.8%;left:2.6%;display:flex;gap:.6cqw;direction:ltr}
+  .dora span{width:3.5cqw;height:3.5cqw;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.7cqw;
+             background:rgba(255,255,255,.07);color:var(--mute);border:.15cqw solid rgba(255,255,255,.15)}
+  .dora span.done{background:rgba(201,151,31,.22);color:var(--gold);border-color:rgba(201,151,31,.5)}
+  .dora span.on{background:var(--gold);color:#1e2634;border-color:var(--gold)}
+
+  .pinfo{top:11.5%;left:22%;width:38%;background:rgba(12,17,27,.88);border:.13cqw solid rgba(201,151,31,.65);border-radius:1cqw;padding:.9cqw 1.4cqw;font-size:1.5cqw}
+  .pinfo b{display:block;color:var(--gold);font-size:1.75cqw;margin-bottom:.2cqw}
+  .pinfo .r{display:flex;justify-content:space-between;gap:1cqw;opacity:0}
+
+  .card{top:19%;right:2%;width:17.5%;background:rgba(12,17,27,.88);border:.12cqw solid rgba(239,231,213,.25);border-radius:1cqw;padding:.9cqw 1cqw;font-size:1.3cqw}
+  .card h4{font-size:1.45cqw;color:var(--gold);margin-bottom:.3cqw}
+  .card .f{display:flex;justify-content:space-between;gap:.5cqw;border-top:.08cqw solid rgba(255,255,255,.1);padding:.25cqw 0}
+  .card .f i{font-style:normal;color:var(--mute)}
+  .card .f .v{color:var(--red)} .card .f .v.ok{color:var(--green)}
+
+  .big{top:0;left:0;right:0;bottom:17%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1cqw}
+  .big .k{font-size:1.6cqw;letter-spacing:.1em;color:var(--gold);font-weight:700}
+  .big h2{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:5.4cqw;line-height:1.15}
+  .big p{font-size:2.2cqw;color:#cfd5df}
+  .big small{font-size:1.4cqw;color:var(--mute)}
+
+  .needs{top:25%;left:35%;width:28%}
+  .needs div{font-size:2cqw;background:rgba(255,255,255,.06);margin:.55cqw 0;padding:.45cqw 1.2cqw;border-radius:.8cqw;border-inline-start:.4cqw solid var(--gold);opacity:0}
+  .needs .x50{border-color:var(--red);color:#f3c5cb;font-size:1.7cqw}
+
+  .cmd{background:#0b1018;border:.13cqw solid var(--gold);border-radius:1cqw;padding:.9cqw 1.3cqw;direction:ltr;text-align:left;
+       font-family:Consolas,'Courier New',monospace;font-size:1.5cqw;color:#e6edf3;line-height:1.55}
+  .cmd .p{color:var(--mute)} .cmd .k{color:#7fd1c7}
+  .cmd-head{direction:rtl;text-align:right;font-family:'Heebo',sans-serif;font-weight:700;font-size:1.45cqw;color:var(--gold);margin-bottom:.4cqw}
+  .ex-net{top:12.5%;left:0;right:0;text-align:center;font-size:1.7cqw;color:#cfd5df}
+  .lbl{font-size:1.45cqw;color:#cfd5df;text-align:center;white-space:nowrap}
+  .box7a{top:49%;right:5%;width:43%} .box7b{top:49%;left:5%;width:43%}
+  .badge{top:20%;left:0;right:0;margin:auto;width:max-content;background:var(--gold);color:#1e2634;font-weight:800;font-size:1.55cqw;border-radius:999px;padding:.3cqw 1.4cqw}
+  .cmd8{top:10%;left:22%;width:56%}
+
+  .sum{top:19%;left:5%;right:5%;display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw}
+  .sum div{background:rgba(12,17,27,.85);border:.13cqw solid rgba(201,151,31,.55);border-radius:1.2cqw;padding:1.4cqw;opacity:0}
+  .sum b{display:block;font-family:'Frank Ruhl Libre',serif;font-size:2.4cqw;color:var(--gold);margin-bottom:.4cqw}
+  .sum span{font-size:1.55cqw;color:#d8dde6;line-height:1.5}
+  .tip{top:60%;left:5%;right:5%;text-align:center;font-size:1.65cqw;color:#d8dde6;background:rgba(43,179,163,.12);border:.12cqw solid rgba(43,179,163,.5);border-radius:1cqw;padding:.8cqw}
+
+  .cap{position:absolute;left:0;right:0;bottom:0;min-height:17%;padding:1.2cqw 7% 1.5cqw;display:flex;align-items:flex-end;justify-content:center;
+       text-align:center;font-size:2.05cqw;font-weight:500;line-height:1.45;background:linear-gradient(transparent,rgba(7,10,17,.88) 38%)}
+  .stage.nocap .cap{display:none}
+  .count{inset:0;display:flex;align-items:center;justify-content:center;font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:14cqw;color:var(--gold);background:rgba(7,10,17,.7)}
+
+  /* ===== פקדים ===== */
+  .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .controls button{font:inherit;font-weight:700;font-size:14px;border:none;border-radius:999px;padding:8px 16px;cursor:pointer;background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .controls button.main{background:var(--ink);color:#f3ead0;border-color:var(--ink);min-width:110px}
+  .controls button.rec{background:var(--gold);color:#fff;border-color:var(--gold)}
+  .controls input[type=range]{flex:1;min-width:180px;accent-color:var(--gold);direction:ltr}
+  .time{font-family:Consolas,monospace;font-size:14px;direction:ltr;min-width:96px;text-align:center}
+  .controls label{font-size:14px;display:flex;align-items:center;gap:6px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--soft)}
+  .chips button.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
+  .hint{font-size:13px;color:var(--soft);margin-top:8px}
+
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+  @media (max-width:820px){.panels{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 8px 24px rgba(30,38,52,.06)}
+  .panel h2{font-family:'Frank Ruhl Libre',serif;font-size:19px;margin-bottom:8px;border-inline-start:4px solid var(--gold);padding-inline-start:10px}
+  .panel li{font-size:14.5px;color:var(--soft);margin:4px 0}
+  .panel ol,.panel ul{padding-inline-start:20px}
+  .panel a{color:var(--gold-d);font-weight:700;text-decoration:none}
+  kbd{font-family:Consolas,monospace;background:var(--cream);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:13px;direction:ltr;unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<div class="demo-bar"><span>דוגמה פעילה · יחידת Vibe Coding · ליווי פרויקט הגמר יב׳</span><a href="../vibe-coding.html#video">← חזרה לפרומפטים של הסרטון</a></div>
+<main>
+  <h1>סרטון הסבר: איך מחשב מקבל כתובת IP?</h1>
+  <p class="lead">סרטון של 2:50 דקות על DHCP, שנבנה כולו מהפרומפטים ביחידה: קודם תסריט, אחר כך אנימציה. הדוגמאות לקוחות מהרשת של החברה הבדויה "נובה מערכות". לחצו "הפעלה" כדי לצפות, או "מצב הקלטה" כדי להפוך אותו לקובץ וידאו.</p>
+
+  <div class="fs" id="fs">
+  <div class="stage" id="stage">
+    <svg viewBox="0 0 1600 900" aria-hidden="true">
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#c9971f" stop-opacity=".55"/><stop offset="1" stop-color="#c9971f" stop-opacity="0"/></radialGradient>
+        <radialGradient id="glowG"><stop offset="0" stop-color="#3fbf74" stop-opacity=".6"/><stop offset="1" stop-color="#3fbf74" stop-opacity="0"/></radialGradient>
+      </defs>
+
+      <!-- כבלים -->
+      <g stroke="#5b6b84" stroke-width="5" stroke-linecap="round">
+        <line id="c-pca-sw"/><line id="c-pcb-sw"/><line id="c-sw-srv"/><line id="c-sw-rt"/><line id="c-rt-srv"/>
+      </g>
+
+      <!-- מחשב A -->
+      <g id="n-pca">
+        <circle class="gl" r="105" fill="url(#glow)"/>
+        <rect x="-62" y="-50" width="124" height="80" rx="9" fill="#2c3d55" stroke="#efe7d5" stroke-width="4"/>
+        <rect x="-51" y="-40" width="102" height="58" rx="3" fill="#121a27"/>
+        <text class="q" y="3" text-anchor="middle" font-size="40" font-weight="800" fill="#e05263" font-family="Heebo">?</text>
+        <rect x="-10" y="30" width="20" height="14" fill="#efe7d5"/><rect x="-36" y="44" width="72" height="7" rx="3" fill="#efe7d5"/>
+        <text y="86" text-anchor="middle" font-size="26" font-weight="700" fill="#efe7d5" font-family="Heebo">PC-A · פיתוח</text>
+        <text class="sub" y="114" text-anchor="middle" font-size="21" fill="#3fbf74" font-family="Consolas,monospace" direction="ltr"></text>
+      </g>
+      <!-- מחשב B -->
+      <g id="n-pcb">
+        <circle class="gl" r="105" fill="url(#glow)"/>
+        <rect x="-62" y="-50" width="124" height="80" rx="9" fill="#2c3d55" stroke="#efe7d5" stroke-width="4"/>
+        <rect x="-51" y="-40" width="102" height="58" rx="3" fill="#121a27"/>
+        <rect x="-10" y="30" width="20" height="14" fill="#efe7d5"/><rect x="-36" y="44" width="72" height="7" rx="3" fill="#efe7d5"/>
+        <text y="86" text-anchor="middle" font-size="26" font-weight="700" fill="#efe7d5" font-family="Heebo">PC-B · פיתוח</text>
+        <text class="nope" y="-72" text-anchor="middle" font-size="25" font-weight="700" fill="#e05263" font-family="Heebo">✗ לא בשבילי</text>
+      </g>
+      <!-- מתג -->
+      <g id="n-sw">
+        <circle class="gl" r="115" fill="url(#glow)"/>
+        <rect x="-98" y="-32" width="196" height="64" rx="10" fill="#2c3d55" stroke="#efe7d5" stroke-width="4"/>
+        <g fill="#7fd1c7"><rect x="-80" y="-8" width="14" height="14" rx="2"/><rect x="-58" y="-8" width="14" height="14" rx="2"/><rect x="-36" y="-8" width="14" height="14" rx="2"/><rect x="-14" y="-8" width="14" height="14" rx="2"/><rect x="8" y="-8" width="14" height="14" rx="2"/><rect x="30" y="-8" width="14" height="14" rx="2"/><rect x="52" y="-8" width="14" height="14" rx="2"/><rect x="74" y="-8" width="14" height="14" rx="2"/></g>
+        <text y="68" text-anchor="middle" font-size="26" font-weight="700" fill="#efe7d5" font-family="Heebo">מתג</text>
+        <text y="96" text-anchor="middle" font-size="21" fill="#9aa4b5" font-family="Heebo">VLAN 30</text>
+      </g>
+      <!-- נתב -->
+      <g id="n-rt">
+        <circle class="gl" r="110" fill="url(#glowG)"/>
+        <circle r="54" fill="#2c3d55" stroke="#efe7d5" stroke-width="4"/>
+        <g stroke="#7fd1c7" stroke-width="6" stroke-linecap="round" fill="none">
+          <path d="M-30 -14 H30 M18 -26 L30 -14 L18 -2"/><path d="M30 14 H-30 M-18 2 L-30 14 L-18 26"/>
+        </g>
+        <text y="90" text-anchor="middle" font-size="26" font-weight="700" fill="#efe7d5" font-family="Heebo">נתב HFA-R1</text>
+        <g class="block">
+          <path d="M-62 -62 L62 62 M62 -62 L-62 62" stroke="#e05263" stroke-width="12" stroke-linecap="round"/>
+          <text y="-86" text-anchor="middle" font-size="25" font-weight="800" fill="#e05263" font-family="Heebo">שידור נעצר כאן</text>
+        </g>
+      </g>
+      <!-- שרת DHCP -->
+      <g id="n-srv">
+        <circle class="gl" r="115" fill="url(#glow)"/>
+        <rect x="-46" y="-68" width="92" height="136" rx="9" fill="#2c3d55" stroke="#efe7d5" stroke-width="4"/>
+        <g stroke="#5b6b84" stroke-width="5"><line x1="-30" y1="-38" x2="30" y2="-38"/><line x1="-30" y1="-12" x2="30" y2="-12"/><line x1="-30" y1="14" x2="30" y2="14"/></g>
+        <circle cx="22" cy="44" r="7" fill="#3fbf74"/>
+        <text y="104" text-anchor="middle" font-size="26" font-weight="700" fill="#efe7d5" font-family="Heebo">שרת DHCP</text>
+        <text class="sub" y="132" text-anchor="middle" font-size="21" fill="#9aa4b5" font-family="Heebo"></text>
+      </g>
+
+      <!-- פס הכתובות (סצנה 7) -->
+      <g id="pool">
+        <rect x="160" y="310" width="1280" height="72" rx="8" fill="#2f7d4f"/>
+        <rect id="pool-ex" x="160" y="310" width="100.8" height="72" rx="8" fill="#6b7384"/>
+        <rect x="160" y="310" width="1280" height="72" rx="8" fill="none" stroke="#efe7d5" stroke-width="3"/>
+      </g>
+
+      <!-- חבילות מידע -->
+      <g id="p0" class="pkt"><rect x="-42" y="-27" width="84" height="54" rx="7"/><path d="M-42 -25 L0 6 L42 -25" fill="none" stroke="#121925" stroke-width="4"/><text y="-40" text-anchor="middle" font-size="24" font-weight="800" font-family="Heebo"></text></g>
+      <g id="p1" class="pkt"><rect x="-42" y="-27" width="84" height="54" rx="7"/><path d="M-42 -25 L0 6 L42 -25" fill="none" stroke="#121925" stroke-width="4"/><text y="-40" text-anchor="middle" font-size="24" font-weight="800" font-family="Heebo"></text></g>
+    </svg>
+
+    <!-- שכבות טקסט -->
+    <div class="ov s-title" id="sTitle"></div>
+    <div class="ov dora" id="dora"><span>D</span><span>O</span><span>R</span><span>A</span></div>
+
+    <div class="ov big" id="big">
+      <div class="k">תקשוב יב׳ · סרטון הסבר</div>
+      <h2>איך מחשב מקבל<br>כתובת IP?</h2>
+      <p>DHCP בפחות משלוש דקות</p>
+      <small>הדוגמאות: נובה מערכות · סניף חיפה · VLAN 30 פיתוח</small>
+    </div>
+
+    <div class="ov needs" id="needs">
+      <div>כתובת IP</div><div>מסכת רשת</div><div>שער ברירת מחדל</div><div>שרת DNS</div>
+      <div class="x50">× 50 מחשבים = הרבה הקלדות, והרבה טעויות</div>
+    </div>
+
+    <div class="ov card" id="card">
+      <h4>הגדרות IP של PC-A</h4>
+      <div class="f"><i>IP</i><span class="v ltr">?</span></div>
+      <div class="f"><i>מסכה</i><span class="v ltr">?</span></div>
+      <div class="f"><i>שער</i><span class="v ltr">?</span></div>
+      <div class="f"><i>DNS</i><span class="v ltr">?</span></div>
+    </div>
+
+    <div class="ov pinfo" id="pinfo"><b></b></div>
+
+    <!-- סצנה 7 -->
+    <div class="ov ex-net" id="exNet">רשת המחלקה: <span class="ltr">192.168.20.0/24</span> · מחולקות רק הכתובות בירוק</div>
+    <div class="ov badge" id="badge">בפרויקט: 20 כתובות שמורות בכל רשת מקומית</div>
+    <div class="ov lbl" id="lblEx" style="top:27.6%;left:9.3%">שמורות: שער, שרתים, מדפסות ↓</div>
+    <div class="ov lbl" id="lblIn" style="top:28.2%;left:44%;color:#bfe8cc">מחולקות למחשבים ↓</div>
+    <div class="ov lbl ltr" id="tk1" style="top:43%;left:9.2%">.1</div>
+    <div class="ov lbl ltr" id="tk20" style="top:43%;left:15.4%">.20</div>
+    <div class="ov lbl ltr" id="tk254" style="top:43%;left:88.4%">.254</div>
+    <div class="ov box7a" id="box7a"><div class="cmd-head">נתב שמשמש כשרת DHCP</div><div class="cmd"><span class="p">HFA-R1(config)#</span> <span class="k">ip dhcp excluded-address</span> 192.168.20.1 192.168.20.20</div></div>
+    <div class="ov box7b" id="box7b"><div class="cmd-head">שרת DHCP ייעודי: בלשונית Services של השרת</div><div class="cmd">Start IP Address: <span class="k">192.168.20.21</span><br>Maximum Number of Users: <span class="k">234</span></div></div>
+
+    <!-- סצנה 8 -->
+    <div class="ov cmd8" id="cmd8"><div class="cmd-head">הפתרון: ממסר DHCP בנתב</div><div class="cmd"><span class="p">HFA-R1(config)#</span> <span class="k">interface g0/0.30</span><br><span class="p">HFA-R1(config-subif)#</span> <span class="k">ip helper-address</span> 192.168.25.5</div></div>
+
+    <!-- סצנה 9 -->
+    <div class="ov sum" id="sum">
+      <div><b>DORA</b><span>ארבע הודעות בין המחשב לשרת, ובסופן המחשב מוגדר.<br><span class="ltr" style="display:block;text-align:right">Discover · Offer · Request · Ack</span></span></div>
+      <div><b>טווח שמור</b><span>20 כתובות בכל רשת לשער, לשרתים ולמדפסות. בנתב: excluded-address. בשרת: Start IP.</span></div>
+      <div><b>helper-address</b><span>כשהשרת ברשת אחרת. מגדירים על ממשק הנתב שפונה אל המחשבים.</span></div>
+    </div>
+    <div class="ov tip" id="tip">בדיקה ב-Packet Tracer: במחשב, לשונית Desktop, ואז IP Configuration. בוחרים DHCP ובודקים שהתקבלה כתובת מהטווח הנכון.</div>
+
+    <div class="cap" id="cap"></div>
+    <div class="ov count" id="count"></div>
+  </div>
+  </div>
+
+  <div class="controls">
+    <button id="bPrev" title="סצנה קודמת">⏮ קודמת</button>
+    <button id="bPlay" class="main">▶ הפעלה</button>
+    <button id="bNext" title="סצנה הבאה">הבאה ⏭</button>
+    <input type="range" id="seek" min="0" step="0.05" value="0" aria-label="פס זמן">
+    <span class="time" id="time">0:00 / 0:00</span>
+    <label><input type="checkbox" id="capOn" checked> כתוביות</label>
+    <button id="bRec" class="rec">⏺ מצב הקלטה</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <p class="hint">מקלדת: <kbd>רווח</kbd> הפעלה ועצירה · <kbd>←</kbd> סצנה הבאה · <kbd>→</kbd> סצנה קודמת · <kbd>Esc</kbd> יציאה ממסך מלא</p>
+
+  <div class="panels">
+    <section class="panel">
+      <h2>הופכים את זה לקובץ וידאו</h2>
+      <ol>
+        <li>לוחצים "מצב הקלטה". הבמה עוברת למסך מלא, ואחרי ספירה לאחור הסרטון מתחיל מההתחלה.</li>
+        <li>מקליטים את המסך. ב-Windows: <kbd>Win+Alt+R</kbd> מתחיל ועוצר הקלטה (Xbox Game Bar), ו-<kbd>Win+Alt+M</kbd> מדליק את המיקרופון. אפשר גם Clipchamp או תוכנה אחרת שבית הספר מאשר.</li>
+        <li>מקריאים את הכתוביות בקול שלכם, בקצב רגוע.</li>
+        <li>גוזרים את ההתחלה והסוף ושומרים כקובץ MP4.</li>
+      </ol>
+    </section>
+    <section class="panel">
+      <h2>איך הסרטון הזה נבנה</h2>
+      <ul>
+        <li>פרומפט 1: תסריט של 9 סצנות, 170 שניות. כל עובדה ופקודה נבדקה מול חומרי המודולים לפני שהמשכנו.</li>
+        <li>פרומפט 2: אנימציה ב-HTML ו-SVG, עם שעון אחד שמנהל את כל הסצנות.</li>
+        <li>פרומפט 3: תיקוני תזמון וגודל טקסט.</li>
+      </ul>
+      <p style="margin-top:8px;font-size:14px"><a href="../vibe-coding.html#video">לפרומפטים ולבחירת נושא משלכם ‹</a></p>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ===== התסריט: סצנות, משכים וכתוביות ===== */
+const SCENES = [
+  {dur:13, title:"", cap:[
+    "מחשב חדש מתחבר לרשת. איך הוא מקבל כתובת IP, בלי שאף אחד יקליד אותה?",
+    "בשלוש דקות: ארבע הודעות ושתי פקודות."]},
+  {dur:19, title:"מה מחשב צריך כדי לתקשר?", cap:[
+    "כדי לתקשר ברשת, כל מחשב צריך ארבעה נתונים: כתובת IP, מסכת רשת, שער ברירת מחדל ושרת DNS.",
+    "להקליד אותם ידנית בחמישים מחשבים זה איטי, ומזמין טעויות.",
+    "את העבודה הזאת עושה שרת DHCP."]},
+  {dur:22, title:"שלב 1 · Discover", cap:[
+    "שלב ראשון: Discover. למחשב עוד אין כתובת, ולכן הוא שולח הודעת שידור לכל הרשת: יש כאן שרת DHCP?",
+    "כתובת המקור היא 0.0.0.0, והיעד הוא 255.255.255.255, כלומר כולם ברשת המקומית.",
+    "המתג מעביר את ההודעה לכל הפורטים. המחשב השני מתעלם ממנה, והשרת עונה."]},
+  {dur:16, title:"שלב 2 · Offer", cap:[
+    "שלב שני: Offer. שרת ה-DHCP מציע כתובת פנויה מהמאגר שלו, למשל 192.168.20.21,",
+    "ואיתה גם את המסכה, את השער ואת הכתובת של שרת ה-DNS."]},
+  {dur:15, title:"שלב 3 · Request", cap:[
+    "שלב שלישי: Request. המחשב מבקש את הכתובת שהוצעה לו.",
+    "גם הבקשה נשלחת בשידור, כדי שאם יש ברשת עוד שרתי DHCP, הם יידעו שההצעה שלהם לא נבחרה."]},
+  {dur:16, title:"שלב 4 · Acknowledge", cap:[
+    "שלב רביעי: Acknowledge. השרת מאשר, והמחשב מגדיר לעצמו את הכתובת לתקופת חכירה.",
+    "יחד, ארבע ההודעות נקראות DORA, לפי האות הראשונה של כל אחת מהן."]},
+  {dur:24, title:"כתובות שלא מחלקים", cap:[
+    "לא כל כתובת מתאימה לחלוקה. השער, השרתים והמדפסות צריכים כתובות קבועות, ולכן שומרים להם טווח שלא מחולק.",
+    "כשהנתב משמש כשרת DHCP, עושים את זה בפקודה ip dhcp excluded-address.",
+    "בשרת DHCP ייעודי, פשוט מתחילים את המאגר אחרי הטווח השמור. בפרויקט שלכם: עשרים כתובות בכל רשת מקומית."]},
+  {dur:26, title:"שרת ברשת אחרת: helper-address", cap:[
+    "ומה קורה כששרת ה-DHCP יושב ברשת אחרת, למשל ב-VLAN של השרתים?",
+    "נתב לא מעביר הודעות שידור, ולכן ה-Discover נעצר אצלו.",
+    "הפתרון: הפקודה ip helper-address, על ממשק הנתב שפונה אל המחשבים. הנתב קולט את השידור ושולח אותו ישירות לשרת."]},
+  {dur:19, title:"סיכום", cap:[
+    "לסיכום: ארבע הודעות, DORA. טווח שמור לכתובות הקבועות. ו-helper-address כשהשרת ברשת אחרת.",
+    "בדקו ב-Packet Tracer: בחרו DHCP בהגדרות ה-IP של המחשב, וודאו שהוא קיבל כתובת מהטווח הנכון."]}
+];
+// זמן ההתחלה של כל סצנה, וחלוקת הכתוביות לפי אורך המשפט
+let acc = 0;
+SCENES.forEach(s => {
+  s.start = acc; acc += s.dur;
+  const total = s.cap.reduce((a, c) => a + c.length, 0);
+  let t = 0;
+  s.capT = s.cap.map(c => { const st = t; t += s.dur * c.length / total; return st; });
+});
+const TOTAL = acc;
+
+/* ===== כלי עזר ===== */
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = x => x < .5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2) / 2;
+const fin = (lt, a, d = .6) => clamp((lt - a) / d, 0, 1);                  // הופעה הדרגתית מרגע a
+const fio = (lt, a, b, d = .5) => Math.min(fin(lt, a, d), clamp((b - lt) / d, 0, 1)); // מופיע ב-a, נעלם ב-b
+function op(el, o){ el.style.opacity = o; el.style.visibility = o > .001 ? "visible" : "hidden"; }
+const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+// כתובות IP ופקודות בכתוביות מוצגות משמאל לימין
+const ltrWrap = s => s.replace(/(\d+\.\d+\.\d+\.\d+|ip dhcp excluded-address|ip helper-address|helper-address)/g, '<bdi class="ltr">$1</bdi>');
+
+/* ===== רכיבי הרשת ופריסות ===== */
+const N = {}; ["pca","pcb","sw","rt","srv"].forEach(k => N[k] = $("n-" + k));
+const L1 = {pca:[1130,330], pcb:[1130,565], sw:[760,450], srv:[360,450], rt:[560,450]};
+const L2 = {pca:[1260,330], pcb:[1260,565], sw:[960,450], rt:[640,450], srv:[290,450]};
+let POS = {};
+const CABLES = [["pca","sw"],["pcb","sw"],["sw","srv"],["sw","rt"],["rt","srv"]];
+const nodeOp = {}, cableOn = {};
+
+function place(layoutA, layoutB = null, k = 0){
+  for(const id in N){
+    const a = layoutA[id], b = layoutB ? layoutB[id] : a;
+    const x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k;
+    POS[id] = [x, y];
+    N[id].setAttribute("transform", `translate(${x} ${y})`);
+  }
+}
+function node(id, o, glow = 0){ nodeOp[id] = o; op(N[id], o); N[id].querySelector(".gl").style.opacity = glow; }
+
+const P = [$("p0"), $("p1")];
+const PCOL = {gold:"#c9971f", teal:"#2bb3a3", green:"#3fbf74"};
+// חבילה נעה מרכיב לרכיב בין t0 ל-t1
+function pkt(i, from, to, t0, t1, lt, label, col = "gold"){
+  if(lt < t0 || lt > t1) return;
+  const k = ease((lt - t0) / (t1 - t0));
+  const a = POS[from], b = POS[to];
+  const x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k - 10;
+  const g = P[i];
+  g.setAttribute("transform", `translate(${x} ${y})`);
+  g.querySelector("rect").setAttribute("fill", PCOL[col]);
+  const tx = g.querySelector("text"); tx.textContent = label; tx.setAttribute("fill", PCOL[col]);
+  op(g, Math.min(1, (lt - t0) / .25, (t1 - lt) / .25 + .6));
+}
+
+/* ===== תיבות מידע ===== */
+const pinfo = $("pinfo");
+let pinfoKey = "";
+function setPinfo(key, title, rows){
+  if(pinfoKey === key) return;
+  pinfoKey = key;
+  pinfo.innerHTML = `<b>${title}</b>` + rows.map(r => `<div class="r"><span>${r[0]}</span><span class="ltr">${r[1]}</span></div>`).join("");
+}
+function pinfoRows(lt, t0, step){ pinfo.querySelectorAll(".r").forEach((r, i) => r.style.opacity = fin(lt, t0 + i * step, .4)); }
+
+const card = $("card"), cardV = [...card.querySelectorAll(".v")];
+const CFG = ["192.168.20.21", "255.255.255.0", "192.168.20.1", "192.168.25.10"];
+function cardFill(lt, t0){
+  cardV.forEach((v, i) => {
+    const done = t0 !== null && lt >= t0 + i * .55;
+    v.textContent = done ? CFG[i] : "?";
+    v.classList.toggle("ok", done);
+  });
+}
+const pcaQ = N.pca.querySelector(".q"), pcaSub = N.pca.querySelector(".sub");
+const srvSub = N.srv.querySelector(".sub");
+const nope = N.pcb.querySelector(".nope"), block = N.rt.querySelector(".block");
+const dora = [...$("dora").children];
+function doraState(cur, all = false){
+  dora.forEach((d, i) => { d.className = all ? "on" : i < cur ? "done" : i === cur ? "on" : ""; });
+}
+
+/* ===== ציור של כל סצנה לפי הזמן שעבר בתוכה (lt) ===== */
+const R = [
+  // 1 · פתיחה
+  lt => { op($("big"), fin(lt, .3, 1) * (1 - fin(lt, 12.3, .6))); },
+
+  // 2 · מה מחשב צריך
+  lt => {
+    place(L1);
+    node("pca", fin(lt, .3)); node("srv", fin(lt, 14.4), fio(lt, 14.4, 19, .8));
+    op(card, fin(lt, .6));
+    op($("needs"), 1);
+    [...$("needs").children].forEach((d, i) => d.style.opacity = i < 4 ? fin(lt, 1.4 + i * 1.6, .5) : fin(lt, 8.8, .5));
+  },
+
+  // 3 · Discover
+  lt => {
+    place(L1); ["pca","pcb","sw","srv"].forEach(n => node(n, 1));
+    node("srv", 1, fin(lt, 18.6)); cableOn["sw-srv"] = cableOn["pca-sw"] = cableOn["pcb-sw"] = 1;
+    op(card, 1); op($("dora"), 1); doraState(0);
+    setPinfo("d", "Discover · שידור לכל הרשת", [["מקור", "0.0.0.0"], ["יעד", "255.255.255.255"]]);
+    op(pinfo, fin(lt, 1.2)); pinfoRows(lt, 1.6, .6);
+    pkt(0, "pca", "sw", 1.5, 4.5, lt, "Discover");
+    pkt(0, "sw", "srv", 4.5, 7.5, lt, "Discover"); pkt(1, "sw", "pcb", 4.5, 7.5, lt, "Discover");
+    pkt(0, "sw", "srv", 15.6, 18.6, lt, "Discover"); pkt(1, "sw", "pcb", 15.6, 18.6, lt, "Discover");
+    op(nope, fio(lt, 18.6, 21.8));
+  },
+
+  // 4 · Offer
+  lt => {
+    place(L1); ["pca","pcb","sw","srv"].forEach(n => node(n, 1)); node("pca", 1, fin(lt, 7));
+    cableOn["sw-srv"] = cableOn["pca-sw"] = cableOn["pcb-sw"] = 1;
+    op(card, 1); op($("dora"), 1); doraState(1);
+    setPinfo("o", "Offer · הצעה מהשרת", [["כתובת", "192.168.20.21"], ["מסכה", "255.255.255.0"], ["שער", "192.168.20.1"], ["DNS", "192.168.25.10"]]);
+    op(pinfo, fin(lt, .6)); pinfoRows(lt, 1, .5);
+    pkt(0, "srv", "sw", 1, 4, lt, "Offer", "teal"); pkt(0, "sw", "pca", 4, 7, lt, "Offer", "teal");
+  },
+
+  // 5 · Request
+  lt => {
+    place(L1); ["pca","pcb","sw","srv"].forEach(n => node(n, 1)); node("srv", 1, fin(lt, 7));
+    cableOn["sw-srv"] = cableOn["pca-sw"] = cableOn["pcb-sw"] = 1;
+    op(card, 1); op($("dora"), 1); doraState(2);
+    setPinfo("r", "Request · שידור", [["אני רוצה את", "192.168.20.21"]]);
+    op(pinfo, fin(lt, .6)); pinfoRows(lt, 1, .5);
+    pkt(0, "pca", "sw", 1, 4, lt, "Request");
+    pkt(0, "sw", "srv", 4, 7, lt, "Request"); pkt(1, "sw", "pcb", 4, 7, lt, "Request");
+    op(nope, fio(lt, 7, 14.6));
+  },
+
+  // 6 · Acknowledge
+  lt => {
+    place(L1); ["pca","pcb","sw","srv"].forEach(n => node(n, 1)); node("pca", 1, fin(lt, 7, .4) * (1 - fin(lt, 11, 1)));
+    cableOn["sw-srv"] = cableOn["pca-sw"] = cableOn["pcb-sw"] = 1;
+    op(card, 1); op($("dora"), 1); doraState(3, lt > 8.6);
+    setPinfo("a", "Acknowledge · אישור", [["הכתובת שלך", "192.168.20.21"], ["לתקופת חכירה", "Lease"]]);
+    op(pinfo, fin(lt, .6)); pinfoRows(lt, 1, .5);
+    pkt(0, "srv", "sw", 1, 4, lt, "Ack", "green"); pkt(0, "sw", "pca", 4, 7, lt, "Ack", "green");
+    cardFill(lt, 7.2);
+    pcaQ.style.opacity = lt < 7.2 ? 1 : 0;
+    pcaSub.textContent = lt >= 7.2 ? "192.168.20.21" : "";
+  },
+
+  // 7 · טווח שמור
+  lt => {
+    op($("pool"), fin(lt, .3));
+    $("pool-ex").setAttribute("fill", lt > 1.8 ? "#8a93a3" : "#2f7d4f");
+    op($("exNet"), fin(lt, .5)); op($("lblEx"), fin(lt, 2)); op($("lblIn"), fin(lt, 3));
+    ["tk1","tk20","tk254"].forEach(k => op($(k), fin(lt, 1.5)));
+    op($("box7a"), fin(lt, 9.4)); op($("box7b"), fin(lt, 15)); op($("badge"), fin(lt, 19.4));
+  },
+
+  // 8 · helper-address
+  lt => {
+    const k = ease(clamp(lt / 1.4, 0, 1));
+    place(L1, L2, k);
+    ["pca","pcb","sw","srv"].forEach(n => node(n, 1));
+    node("rt", fin(lt, .2, 1.2), fin(lt, 13.4) * (1 - fin(lt, 24, 1)));
+    node("pca", 1, fin(lt, 25.4, .4));
+    cableOn["pca-sw"] = cableOn["pcb-sw"] = 1;
+    cableOn["sw-srv"] = 1 - k; cableOn["sw-rt"] = cableOn["rt-srv"] = k;
+    srvSub.textContent = "VLAN 90 · 192.168.25.5"; srvSub.style.opacity = fin(lt, .8);
+    pcaSub.textContent = "";
+    pkt(0, "pca", "sw", 1.5, 4.5, lt, "Discover"); pkt(0, "sw", "rt", 4.5, 7, lt, "Discover");
+    op(block, fio(lt, 7.2, 13.2));
+    op($("cmd8"), fin(lt, 12.6));
+    pkt(1, "rt", "srv", 15, 19, lt, "Discover · ישירות", "teal");
+    pkt(1, "srv", "rt", 19.2, 21.5, lt, "Offer", "teal"); pkt(1, "rt", "sw", 21.5, 23.5, lt, "Offer", "teal"); pkt(1, "sw", "pca", 23.5, 25.5, lt, "Offer", "teal");
+  },
+
+  // 9 · סיכום
+  lt => {
+    op($("sum"), 1);
+    [...$("sum").children].forEach((d, i) => d.style.opacity = fin(lt, .5 + i * 2.2, .6));
+    op($("tip"), fin(lt, 10));
+  }
+];
+
+/* ===== ציור פריים ===== */
+const stage = $("stage"), capEl = $("cap");
+const OVERLAYS = ["sTitle","dora","big","needs","card","pinfo","exNet","badge","lblEx","lblIn","tk1","tk20","tk254","box7a","box7b","cmd8","sum","tip","pool"];
+let lastCap = "";
+function sceneAt(t){ let i = SCENES.length - 1; while(i > 0 && t < SCENES[i].start) i--; return i; }
+
+function render(t){
+  const i = sceneAt(t), s = SCENES[i], lt = t - s.start;
+  // מצב ברירת מחדל: הכול מוסתר, וכל סצנה מציגה רק את מה שלה
+  OVERLAYS.forEach(id => op($(id), 0));
+  for(const id in N) node(id, 0);
+  for(const k in cableOn) cableOn[k] = 0;
+  P.forEach(p => op(p, 0));
+  op(nope, 0); op(block, 0);
+  pcaQ.style.opacity = 1; pcaSub.textContent = ""; srvSub.textContent = "";
+  if(i < 5) cardFill(lt, null); else if(i > 5) cardFill(99, 0);
+
+  R[i](lt);
+
+  // כבלים: גלויים רק כששני הרכיבים גלויים
+  CABLES.forEach(([a, b]) => {
+    const el = $(`c-${a}-${b}`), pa = POS[a], pb = POS[b];
+    if(!pa || !pb){ op(el, 0); return; }
+    el.setAttribute("x1", pa[0]); el.setAttribute("y1", pa[1]); el.setAttribute("x2", pb[0]); el.setAttribute("y2", pb[1]);
+    op(el, Math.min(nodeOp[a] || 0, nodeOp[b] || 0) * (cableOn[`${a}-${b}`] ?? 0));
+  });
+
+  // כותרת הסצנה
+  const st = $("sTitle"); st.textContent = s.title; op(st, s.title ? fin(lt, .2, .5) : 0);
+
+  // כתוביות
+  let c = 0; s.capT.forEach((ct, k) => { if(lt >= ct) c = k; });
+  const html = ltrWrap(s.cap[c]);
+  if(html !== lastCap){ capEl.innerHTML = `<span>${html}</span>`; lastCap = html; }
+
+  // פקדים
+  $("time").textContent = fmt(t) + " / " + fmt(TOTAL);
+  if(!seeking) $("seek").value = t;
+  chips.forEach((b, k) => b.classList.toggle("on", k === i));
+}
+
+/* ===== שעון אחד לכל הסרטון ===== */
+let t = 0, playing = false, last = 0, seeking = false;
+function frame(now){
+  if(playing){
+    t += (now - last) / 1000;
+    if(t >= TOTAL){ t = TOTAL - .001; playing = false; updateBtn(); }
+  }
+  last = now; render(t);
+  requestAnimationFrame(frame);
+}
+function updateBtn(){ $("bPlay").textContent = playing ? "⏸ עצירה" : "▶ הפעלה"; }
+function play(){ if(t >= TOTAL - .01) t = 0; playing = true; last = performance.now(); updateBtn(); }
+function pause(){ playing = false; updateBtn(); }
+function go(i){ t = SCENES[clamp(i, 0, SCENES.length - 1)].start + .01; }
+
+/* ===== פקדים ===== */
+const seek = $("seek"); seek.max = TOTAL;
+seek.addEventListener("input", () => { seeking = true; t = +seek.value; });
+seek.addEventListener("change", () => { seeking = false; });
+$("bPlay").onclick = () => playing ? pause() : play();
+$("bNext").onclick = () => go(sceneAt(t) + 1);
+$("bPrev").onclick = () => { const i = sceneAt(t); go(t - SCENES[i].start > 1.5 ? i : i - 1); };
+$("capOn").onchange = e => stage.classList.toggle("nocap", !e.target.checked);
+const chips = SCENES.map((s, i) => {
+  const b = document.createElement("button");
+  b.textContent = (i + 1) + ". " + (s.title || "פתיחה");
+  b.onclick = () => go(i);
+  $("chips").appendChild(b); return b;
+});
+document.addEventListener("keydown", e => {
+  if(e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  if(e.code === "Space"){ e.preventDefault(); playing ? pause() : play(); }
+  if(e.key === "ArrowLeft"){ e.preventDefault(); go(sceneAt(t) + 1); }
+  if(e.key === "ArrowRight"){ e.preventDefault(); const i = sceneAt(t); go(t - SCENES[i].start > 1.5 ? i : i - 1); }
+});
+
+/* ===== מצב הקלטה: מסך מלא, ספירה לאחור, ומההתחלה ===== */
+$("bRec").onclick = async () => {
+  pause(); t = 0;
+  try{ await $("fs").requestFullscreen(); }catch(err){}
+  const cnt = $("count"); let n = 3;
+  op(cnt, 1); cnt.textContent = n;
+  const timer = setInterval(() => {
+    n--;
+    if(n > 0){ cnt.textContent = n; }
+    else { clearInterval(timer); op(cnt, 0); play(); }
+  }, 1000);
+};
+document.querySelectorAll(".controls button").forEach(b => b.addEventListener("click", () => b.blur()));
+document.addEventListener("fullscreenchange", () => { if(!document.fullscreenElement) pause(); });
+
+render(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -143,6 +143,21 @@
   @media (max-width:900px){.submit-grid{grid-template-columns:1fr;}}
   .back-row{max-width:1180px;margin:0 auto;padding:40px 40px 60px;}
   .back-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--gold-dark);}
+  /* סרטון הסבר */
+  .vid-top{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:stretch;margin-bottom:26px;}
+  @media (max-width:900px){.vid-top{grid-template-columns:1fr;}}
+  .vid-ex{display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#1e2a3d,#2c3d55);color:#e9e4d6;border-radius:16px;padding:22px 24px;box-shadow:var(--shadow);}
+  .vid-ex .tag{align-self:flex-start;font-size:12px;font-weight:700;background:var(--gold);color:#1e2634;border-radius:999px;padding:3px 11px;}
+  .vid-ex h3{font-family:'Frank Ruhl Libre',serif;font-size:22px;color:#f7f3e8;}
+  .vid-ex p{font-size:14.5px;color:#cfd5df;}
+  .vid-ex .meta{font-size:13px;color:var(--gold);font-weight:700;}
+  .vid-ex a{align-self:flex-start;}
+  .vid-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin-top:26px;}
+  @media (max-width:900px){.vid-grid{grid-template-columns:1fr;}}
+  .vid-grid .g-check{margin-top:10px;}
+  .vid-grid ol{padding-inline-start:20px;}
+  .vid-grid ol li{font-size:14.5px;color:var(--ink-soft);margin:5px 0;}
+  kbd{font-family:Consolas,monospace;background:var(--cream);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:13px;direction:ltr;unicode-bidi:isolate;}
   /* מדריך לסיום */
   .in-link{color:var(--gold-dark);font-weight:700;}
   .mini-h{font-family:'Frank Ruhl Libre',serif;font-size:19px;margin-bottom:8px;}
@@ -181,6 +196,7 @@
         <a href="#myproj">הפרויקט שלי ופרומפט הפתיחה</a>
         <a href="#examples">5 דוגמאות פעילות</a>
         <a href="#ideas">30 הצעות</a>
+        <a href="#video">סרטון הסבר</a>
         <a href="#submit">הגשה ותיעוד</a>
         <a href="#final">לסיום: ספר ובחינה</a>
       </div>
@@ -269,6 +285,82 @@
     </div>
     <div id="groups"></div>
     <div class="empty" id="empty">לא נמצאו הצעות. נסו חיפוש אחר או נקו את הסינון.</div>
+  </div>
+
+  <!-- ===== סרטון הסבר ===== -->
+  <div class="wrap" id="video">
+    <div class="section-head"><h2>סרטון הסבר קצר: עד 3 דקות על תת-נושא</h2></div>
+    <p class="section-intro">ב-Vibe Coding אפשר לבנות גם סרטון הסבר. ה-AI כותב תסריט, ואחרי שבדקתם אותו הוא בונה ממנו קובץ HTML שמתנגן כמו סרטון: סצנות מונפשות שמתחלפות לבד, עם כתוביות. מקליטים את המסך עם הקול שלכם, ומקבלים קובץ וידאו. סרטון על נושא מהפרויקט שלכם הוא תוצר מוסף טוב, וגם דרך מצוינת ללמוד את הנושא לבחינה.</p>
+
+    <div class="vid-top">
+      <div class="vid-ex">
+        <span class="tag">דוגמה פעילה</span>
+        <h3>DHCP: איך מחשב מקבל כתובת IP</h3>
+        <p>DORA בארבעה שלבים, טווח כתובות שמור, ו-ip helper-address כשהשרת ברשת אחרת. נבנה מהפרומפטים שבהמשך, עם הנתונים של "נובה מערכות".</p>
+        <div class="meta">2:50 דקות · 9 סצנות · כתוביות · מצב הקלטה</div>
+        <a class="live-link" href="vibe/sirton-dhcp.html" target="_blank" rel="noopener">לצפייה בסרטון לדוגמה ‹</a>
+      </div>
+      <div class="box">
+        <h3>בוחרים נושא</h3>
+        <p>נושא אחד, צר וברור: מספיק לשלוש דקות, ומופיע בפרויקט שלכם. הנושא נכנס אוטומטית לפרומפטים שלמטה.</p>
+        <div class="field" style="margin-top:12px"><label for="f-topic">נושא הסרטון שלי</label>
+          <input id="f-topic" data-ph="נושא הסרטון" list="topics" placeholder="בחרו מהרשימה או כתבו נושא משלכם">
+          <datalist id="topics">
+            <option value="DHCP: איך מחשב מקבל כתובת IP">
+            <option value="VLAN: למה מחלקים רשת אחת לכמה רשתות">
+            <option value="Trunk ו-VTP: איך כמה VLANs עוברים בכבל אחד">
+            <option value="Router on a Stick: תקשורת בין VLANs">
+            <option value="DNS: מה קורה כשמקלידים שם של אתר">
+            <option value="חלוקה לתתי-רשתות בשיטת VLSM">
+            <option value="ניתוב סטטי מול ניתוב דינמי">
+            <option value="OSPF: איך נתבים לומדים את הרשת">
+            <option value="NAT ו-PAT: איך הרבה מחשבים יוצאים דרך כתובת אחת">
+            <option value="ACL: רשימות גישה Standard ו-Extended">
+            <option value="SSH מול Telnet: למה מנהלים ציוד בצורה מוצפנת">
+            <option value="Port Security: מי מורשה להתחבר לפורט">
+            <option value="רשת אלחוטית מאובטחת בארגון">
+            <option value="גיבוי תצורה לשרת TFTP">
+          </datalist>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><h4>תסריט</h4><p>פרומפט 1: ה-AI כותב תסריט של 6–9 סצנות. בודקים כל עובדה ופקודה לפני שממשיכים.</p></div>
+      <div class="step"><h4>אנימציה</h4><p>פרומפט 2: ה-AI בונה מהתסריט המאושר קובץ HTML שמתנגן כמו סרטון.</p></div>
+      <div class="step"><h4>ליטוש והקלטה</h4><p>פרומפט 3: מתקנים תזמון וטעויות, שינוי אחד בכל פעם. אחר כך מקליטים את המסך עם הקול שלכם.</p></div>
+    </div>
+
+    <div class="vid-grid">
+      <div>
+        <h3 class="mini-h">פרומפט 1: התסריט</h3>
+        <div class="prompt" data-prompt="vid1"></div>
+        <ul class="g-check">
+          <li>בדקתי כל עובדה ופקודה מול המצגות והסרטונים של המודול, ובפאקט טרייסר.</li>
+          <li>סכום המשכים של כל הסצנות: עד 180 שניות.</li>
+          <li>הדוגמאות לקוחות מהרשת שלי, לא מרשת כללית.</li>
+          <li>קראתי את הקריינות בקול רם עם שעון, והיא נכנסת בזמן של כל סצנה.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="mini-h">פרומפט 2: הסרטון</h3>
+        <div class="prompt" data-prompt="vid2"></div>
+      </div>
+      <div>
+        <h3 class="mini-h">פרומפט 3: ליטוש</h3>
+        <div class="prompt" data-prompt="vid3"></div>
+      </div>
+      <div class="box">
+        <h3>מהקובץ לסרטון וידאו</h3>
+        <ol>
+          <li>בסרטון שלכם לוחצים "מצב הקלטה": מסך מלא, ספירה לאחור, והסרטון מתחיל מההתחלה.</li>
+          <li>מקליטים את המסך. ב-Windows: <kbd>Win+Alt+R</kbd> מתחיל ועוצר הקלטה (Xbox Game Bar), ו-<kbd>Win+Alt+M</kbd> מדליק את המיקרופון. אפשר גם Clipchamp או תוכנה אחרת שבית הספר מאשר.</li>
+          <li>מקריאים את הכתוביות בקול שלכם, בקצב רגוע. טעיתם? מתחילים מחדש, זה רק שלוש דקות.</li>
+          <li>גוזרים את ההתחלה והסוף ושומרים כקובץ MP4, עד 3 דקות.</li>
+          <li>בספר הפרויקט: צילום מסך מהסרטון ושם הקובץ, כמו בכל תוצר (ראו <a class="in-link" href="#final">המדריך לסיום</a>). את התסריט מצרפים לנספח יומן הפרומפטים.</li>
+        </ol>
+      </div>
+    </div>
   </div>
 
   <!-- ===== הגשה ===== -->
@@ -433,6 +525,30 @@ explain:`הנה הקוד של הכלי שבנינו. אני צריך להציג 
 1. הסבר לי בשפה פשוטה, ב-5 עד 7 נקודות, מה כל חלק בקוד עושה.
 2. סמן לי את החלק החשוב ביותר (החישוב או הלוגיקה המרכזית) והסבר אותו שורה אחרי שורה.
 3. שאל אותי 5 שאלות שבוחן יכול לשאול על הכלי, וחכה לתשובות שלי לפני שאתה בודק אותן.`,
+vid1:`אני רוצה לבנות סרטון הסבר קצר, עד 3 דקות, על הנושא: [נושא הסרטון].
+הקהל: תלמידי תקשוב בכיתות י׳–יב׳. הדוגמאות בסרטון יהיו מהרשת של הפרויקט שלי (החברה [שם החברה], הרשת [כתובת הרשת]).
+
+בשלב הזה כתוב תסריט בלבד, בלי קוד:
+1. חלק את הסרטון ל-6 עד 9 סצנות. סצנה ראשונה: כותרת ושאלה שמעוררת סקרנות. סצנה אחרונה: סיכום ב-3 נקודות.
+2. לכל סצנה כתוב: מספר, כותרת, משך בשניות, טקסט הקריינות (מה אומרים), ומה רואים על המסך (אילו רכיבים, מה זז, אילו פקודות או טבלאות מופיעות).
+3. סך כל הסצנות: עד 180 שניות. כל הקריינות יחד: עד 400 מילים.
+4. שפה פשוטה ומשפטים קצרים. כל מונח מקצועי מוסבר בפעם הראשונה שהוא מופיע.
+5. כל פקודת Cisco כתובה בדיוק כפי שמקלידים אותה ב-Packet Tracer.
+6. בסוף, רשום את כל העובדות והפקודות שבתסריט, כדי שאבדוק אותן.
+אל תכתוב קוד עד שאאשר את התסריט.`,
+vid2:`התסריט מאושר. עכשיו בנה ממנו סרטון הסבר מונפש, כקובץ HTML אחד, לפי הכללים שנתתי בהתחלה.
+1. במה ביחס 16:9 ברוחב הדף. כל הציורים ב-SVG: מחשבים, מתגים, נתבים, שרתים, וחבילות מידע שנעות ביניהם, לפי "מה רואים" בכל סצנה.
+2. הסרטון מתנגן לבד, סצנה אחרי סצנה, לפי המשכים שבתסריט.
+3. טקסט הקריינות מופיע ככתוביות בתחתית הבמה, משפט אחרי משפט, בזמן הנכון.
+4. כל האנימציה מחושבת לפי שעון אחד של הסרטון, כך שעצירה, דילוג וגרירה של פס הזמן מציגים בדיוק את הרגע הנכון.
+5. פקדים מתחת לבמה: הפעלה ועצירה, סצנה קודמת, סצנה הבאה, פס זמן שאפשר לגרור, והזמן בפורמט 1:23 / 2:50. מקש רווח מפעיל ועוצר.
+6. כפתור "מצב הקלטה": הבמה עוברת למסך מלא בלי הפקדים, ספירה לאחור 3-2-1, והסרטון מתחיל מההתחלה.
+7. כל הטקסט על הבמה גדול וקריא, גם במסך קטן. כתובות IP ופקודות מוצגות משמאל לימין, בגופן מונו.
+תן לי את הקובץ המלא.`,
+vid3:`צפיתי בסרטון. אלה התיקונים, אחד אחד:
+1. (באיזו סצנה ובאיזו שנייה, מה ראיתי, ומה ציפיתי לראות)
+לפני שאתה מתקן, עבור על כל הסצנות ובדוק: טקסט שמסתיר ציור או נחתך, חבילה שמגיעה לפני שהכתובית מדברת עליה, או כתובית שמתחלפת מהר מדי לקריאה. תקן גם את אלה, ופרט מה שינית.
+תן לי את הקובץ המלא.`,
 chapter:`פרק: תוצר מוסף — (שם הכלי)
 מאת: [השם שלי]   |   הפרויקט: רשת ארגונית לחברת [שם החברה]
 
