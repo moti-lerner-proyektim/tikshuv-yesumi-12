@@ -73,7 +73,13 @@
   .cap{position:absolute;left:0;right:0;bottom:0;min-height:17%;padding:1.2cqw 7% 1.5cqw;display:flex;align-items:flex-end;justify-content:center;
        text-align:center;font-size:2.05cqw;font-weight:500;line-height:1.45;background:linear-gradient(transparent,rgba(7,10,17,.88) 38%)}
   .stage.nocap .cap{display:none}
-  .count{inset:0;display:flex;align-items:center;justify-content:center;font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:14cqw;color:var(--gold);background:rgba(7,10,17,.7)}
+  /* דמות המורה בפינה, והכתוביות מפנות לה מקום */
+  .teacher{position:absolute;right:1.4%;bottom:2%;width:14%;display:flex;flex-direction:column;align-items:center;gap:.3cqw;z-index:3}
+  .stage .teacher svg{position:static;width:100%;height:auto;display:block;filter:drop-shadow(0 .4cqw 1cqw rgba(0,0,0,.45))}
+  .teacher span{font-size:1.3cqw;font-weight:700;background:var(--gold);color:#1e2634;border-radius:999px;padding:.05cqw .9cqw}
+  .stage.noteach .teacher{display:none}
+  .stage:not(.noteach) .cap{padding-right:17%}
+  .count{inset:0;z-index:4;display:flex;align-items:center;justify-content:center;font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:14cqw;color:var(--gold);background:rgba(7,10,17,.7)}
 
   /* ===== פקדים ===== */
   .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -83,6 +89,10 @@
   .controls input[type=range]{flex:1;min-width:180px;accent-color:var(--gold);direction:ltr}
   .time{font-family:Consolas,monospace;font-size:14px;direction:ltr;min-width:96px;text-align:center}
   .controls label{font-size:14px;display:flex;align-items:center;gap:6px}
+  .controls select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;max-width:260px}
+  .controls.voice{margin-top:10px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:14px}
+  .vmsg{font-size:13px;color:var(--soft)}
+  .vmsg.bad{color:#b3402e;font-weight:600}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--soft)}
   .chips button.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
@@ -102,7 +112,7 @@
 <div class="demo-bar"><span>דוגמה פעילה · יחידת Vibe Coding · ליווי פרויקט הגמר יב׳</span><a href="../vibe-coding.html#video">← חזרה לפרומפטים של הסרטון</a></div>
 <main>
   <h1>סרטון הסבר: איך מחשב מקבל כתובת IP?</h1>
-  <p class="lead">סרטון של 2:50 דקות על DHCP, שנבנה כולו מהפרומפטים ביחידה: קודם תסריט, אחר כך אנימציה. הדוגמאות לקוחות מהרשת של החברה הבדויה "נובה מערכות". לחצו "הפעלה" כדי לצפות, או "מצב הקלטה" כדי להפוך אותו לקובץ וידאו.</p>
+  <p class="lead">סרטון של 2:50 דקות על DHCP, שנבנה כולו מהפרומפטים ביחידה: קודם תסריט, אחר כך אנימציה. הדוגמאות לקוחות מהרשת של החברה הבדויה "נובה מערכות". לחצו "הפעלה" כדי לצפות, או "מצב הקלטה" כדי להפוך אותו לקובץ וידאו. הקריינות משתמשת בקול העברי של הדפדפן, והקולות הטבעיים ביותר נמצאים ב-Microsoft Edge.</p>
 
   <div class="fs" id="fs">
   <div class="stage" id="stage">
@@ -228,6 +238,31 @@
     <div class="ov tip" id="tip">בדיקה ב-Packet Tracer: במחשב, לשונית Desktop, ואז IP Configuration. בוחרים DHCP ובודקים שהתקבלה כתובת מהטווח הנכון.</div>
 
     <div class="cap" id="cap"></div>
+    <div class="teacher" id="teacher" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <defs><clipPath id="tclip"><circle cx="100" cy="100" r="92"/></clipPath></defs>
+        <circle cx="100" cy="100" r="96" fill="#2c3d55" stroke="#c9971f" stroke-width="6"/>
+        <g clip-path="url(#tclip)">
+          <path d="M22 200 Q30 152 100 146 Q170 152 178 200 Z" fill="#3b6ea5"/>
+          <path d="M80 148 L100 172 L120 148 Z" fill="#f4efe4"/>
+          <rect x="87" y="126" width="26" height="26" rx="6" fill="#d9a77e"/>
+          <ellipse cx="56" cy="96" rx="8" ry="12" fill="#d9a77e"/><ellipse cx="144" cy="96" rx="8" ry="12" fill="#d9a77e"/>
+          <ellipse cx="100" cy="92" rx="44" ry="52" fill="#e5b68e"/>
+          <path d="M56 90 Q52 38 100 36 Q148 38 144 90 Q141 64 120 58 Q100 66 80 58 Q60 64 56 90 Z" fill="#3a2a20"/>
+          <path d="M72 80 Q82 74 92 79" stroke="#3a2a20" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M108 79 Q118 74 128 80" stroke="#3a2a20" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <g id="tEyes"><ellipse cx="82" cy="94" rx="4.5" ry="5.5" fill="#1e2634"/><ellipse cx="118" cy="94" rx="4.5" ry="5.5" fill="#1e2634"/></g>
+          <g fill="none" stroke="#1e2634" stroke-width="3.2">
+            <rect x="66" y="83" width="32" height="23" rx="8"/><rect x="102" y="83" width="32" height="23" rx="8"/>
+            <path d="M98 92 Q100 89 102 92"/><path d="M66 90 L58 88 M134 90 L142 88"/>
+          </g>
+          <path d="M100 98 Q96 110 99 113 Q102 114 104 112" stroke="#b9845e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <ellipse id="tMouth" cx="100" cy="125" rx="11" ry="1.5" fill="#7a2e2e"/>
+          <path id="tSmile" d="M86 122 Q100 132 114 122" stroke="#7a2e2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <span>המורה</span>
+    </div>
     <div class="ov count" id="count"></div>
   </div>
   </div>
@@ -241,6 +276,13 @@
     <label><input type="checkbox" id="capOn" checked> כתוביות</label>
     <button id="bRec" class="rec">⏺ מצב הקלטה</button>
   </div>
+  <div class="controls voice">
+    <label><input type="checkbox" id="narrOn"> 🔊 קריינות</label>
+    <select id="voiceSel" aria-label="בחירת קול"></select>
+    <label>מהירות <select id="rateSel"><option value="0.9">0.9</option><option value="1">1</option><option value="1.1" selected>1.1</option><option value="1.2">1.2</option></select></label>
+    <label><input type="checkbox" id="teachOn" checked> דמות המורה</label>
+    <span class="vmsg" id="voiceMsg"></span>
+  </div>
   <div class="chips" id="chips"></div>
   <p class="hint">מקלדת: <kbd>רווח</kbd> הפעלה ועצירה · <kbd>←</kbd> סצנה הבאה · <kbd>→</kbd> סצנה קודמת · <kbd>Esc</kbd> יציאה ממסך מלא</p>
 
@@ -250,7 +292,7 @@
       <ol>
         <li>לוחצים "מצב הקלטה". הבמה עוברת למסך מלא, ואחרי ספירה לאחור הסרטון מתחיל מההתחלה.</li>
         <li>מקליטים את המסך. ב-Windows: <kbd>Win+Alt+R</kbd> מתחיל ועוצר הקלטה (Xbox Game Bar), ו-<kbd>Win+Alt+M</kbd> מדליק את המיקרופון. אפשר גם Clipchamp או תוכנה אחרת שבית הספר מאשר.</li>
-        <li>מקריאים את הכתוביות בקול שלכם, בקצב רגוע.</li>
+        <li>עם "קריינות" דלוקה, הקול של הסרטון נקלט בהקלטה, והמיקרופון נשאר כבוי. רוצים להקריא בקול שלכם? מכבים את הקריינות ומדליקים את המיקרופון.</li>
         <li>גוזרים את ההתחלה והסוף ושומרים כקובץ MP4.</li>
       </ol>
     </section>
@@ -260,6 +302,7 @@
         <li>פרומפט 1: תסריט של 9 סצנות, 170 שניות. כל עובדה ופקודה נבדקה מול חומרי המודולים לפני שהמשכנו.</li>
         <li>פרומפט 2: אנימציה ב-HTML ו-SVG, עם שעון אחד שמנהל את כל הסצנות.</li>
         <li>פרומפט 3: תיקוני תזמון וגודל טקסט.</li>
+        <li>פרומפט 4: קריינות בעברית ודמות של מורה בפינה. הפה של הדמות זז כשהקריינות מדברת.</li>
       </ul>
       <p style="margin-top:8px;font-size:14px"><a href="../vibe-coding.html#video">לפרומפטים ולבחירת נושא משלכם ‹</a></p>
     </section>
@@ -311,6 +354,27 @@ SCENES.forEach(s => {
 });
 const TOTAL = acc;
 
+// הקורא הממוחשב מקבל גרסה משלו: מונחים באנגלית בתעתיק עברי, וכתובות IP במילים
+const SAY = [
+  ["ip dhcp excluded-address", "איי פי, די אייץ' סי פי, אקסקלודד אדרס"],
+  ["ip helper-address", "איי פי הלפר אדרס"],
+  ["helper-address", "הלפר אדרס"],
+  ["Packet Tracer", "פאקט טרייסר"],
+  ["255.255.255.255", "מאתיים חמישים וחמש, ארבע פעמים"],
+  ["192.168.20.21", "מאה תשעים ושתיים, נקודה, מאה שישים ושמונה, נקודה, עשרים, נקודה, עשרים ואחת"],
+  ["0.0.0.0", "אפס, אפס, אפס, אפס"],
+  ["Acknowledge", "אקנולג'"], ["Discover", "דיסקאבר"], ["Request", "ריקווסט"], ["Offer", "אופר"],
+  ["DORA", "דורה"], ["DHCP", "די אייץ' סי פי"], ["DNS", "די אן אס"], ["VLAN", "וי-לאן"], ["IP", "איי פי"]
+];
+const toSay = txt => SAY.reduce((r, [a, b]) => r.split(a).join(b), txt);
+// המשפט (כתובית) שמוצג ברגע t: סצנה, מספר משפט, התחלה וסוף
+function chunkAt(tt){
+  const i = sceneAt(tt), sc = SCENES[i], lt = tt - sc.start;
+  let c = 0; sc.capT.forEach((ct, k) => { if(lt >= ct) c = k; });
+  const end = c + 1 < sc.cap.length ? sc.capT[c + 1] : sc.dur;
+  return {key: i + "-" + c, text: sc.cap[c], start: sc.start + sc.capT[c], end: sc.start + end};
+}
+
 /* ===== כלי עזר ===== */
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -325,7 +389,7 @@ const ltrWrap = s => s.replace(/(\d+\.\d+\.\d+\.\d+|ip dhcp excluded-address|ip 
 /* ===== רכיבי הרשת ופריסות ===== */
 const N = {}; ["pca","pcb","sw","rt","srv"].forEach(k => N[k] = $("n-" + k));
 const L1 = {pca:[1130,330], pcb:[1130,565], sw:[760,450], srv:[360,450], rt:[560,450]};
-const L2 = {pca:[1260,330], pcb:[1260,565], sw:[960,450], rt:[640,450], srv:[290,450]};
+const L2 = {pca:[1225,330], pcb:[1225,565], sw:[960,450], rt:[640,450], srv:[290,450]};
 let POS = {};
 const CABLES = [["pca","sw"],["pcb","sw"],["sw","srv"],["sw","rt"],["rt","srv"]];
 const nodeOp = {}, cableOn = {};
@@ -522,23 +586,96 @@ function render(t){
 
 /* ===== שעון אחד לכל הסרטון ===== */
 let t = 0, playing = false, last = 0, seeking = false;
+
+/* ===== קריינות (Web Speech API של הדפדפן) ===== */
+const hasTTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let narr = false, voice = null, rate = 1.1, spokenKey = null, speakingNow = false, curU = null, holdSince = 0;
+function stopSpeech(){
+  spokenKey = null; speakingNow = false; curU = null;
+  if(hasTTS) speechSynthesis.cancel();
+}
+function speak(ch){
+  if(hasTTS) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(toSay(ch.text));
+  u.lang = "he-IL"; if(voice) u.voice = voice; u.rate = rate;
+  u.onend = u.onerror = () => { if(curU === u) speakingNow = false; };
+  curU = u; speakingNow = true; spokenKey = ch.key; holdSince = 0;
+  speechSynthesis.speak(u);
+}
+// מתחילים את המשפט הנוכחי מההתחלה, כדי שהקול והתמונה יהיו מסונכרנים
+function snap(){ t = chunkAt(t).start + .001; spokenKey = null; }
+
+const tMouth = $("tMouth"), tSmile = $("tSmile"), tEyes = $("tEyes");
 function frame(now){
   if(playing){
-    t += (now - last) / 1000;
+    let nt = t + (now - last) / 1000;
+    if(narr){
+      const ch = chunkAt(t);
+      // ההקראה ארוכה מהמשפט? הסרטון מחכה לה בסוף המשפט (ולא יותר מ-10 שניות)
+      if(speakingNow && nt >= ch.end - .02){
+        nt = ch.end - .02;
+        if(!holdSince) holdSince = now;
+        if(now - holdSince > 10000) speakingNow = false;
+      }
+      const ch2 = chunkAt(Math.min(nt, TOTAL - .001));
+      if(ch2.key !== spokenKey) speak(ch2);
+    }
+    t = nt;
     if(t >= TOTAL){ t = TOTAL - .001; playing = false; updateBtn(); }
   }
   last = now; render(t);
+  // הפה זז כשיש דיבור, והעיניים מצמצות כל כמה שניות
+  const talking = playing && (narr ? speakingNow : true);
+  const sec = now / 1000;
+  const open = talking ? 2 + 7 * Math.abs(Math.sin(sec * 13 + Math.sin(sec * 3.1) * 2)) : 1.5;
+  tMouth.setAttribute("ry", open.toFixed(2));
+  tSmile.style.opacity = talking ? 0 : 1;
+  tEyes.setAttribute("transform", (sec % 4.2) < .14 ? "translate(0 94) scale(1 .15) translate(0 -94)" : "");
   requestAnimationFrame(frame);
 }
 function updateBtn(){ $("bPlay").textContent = playing ? "⏸ עצירה" : "▶ הפעלה"; }
-function play(){ if(t >= TOTAL - .01) t = 0; playing = true; last = performance.now(); updateBtn(); }
-function pause(){ playing = false; updateBtn(); }
-function go(i){ t = SCENES[clamp(i, 0, SCENES.length - 1)].start + .01; }
+function play(){ if(t >= TOTAL - .01) t = 0; if(narr) snap(); playing = true; last = performance.now(); updateBtn(); }
+function pause(){ playing = false; stopSpeech(); updateBtn(); }
+function go(i){ t = SCENES[clamp(i, 0, SCENES.length - 1)].start + .01; stopSpeech(); }
+
+/* ===== בחירת קול עברי: קודם קולות טבעיים (Edge), אחר כך כל קול עברי ===== */
+const voiceSel = $("voiceSel"), voiceMsg = $("voiceMsg"), narrOn = $("narrOn");
+let hebVoices = [];
+function rankVoice(v){
+  let r = 0;
+  if(/natural|online/i.test(v.name)) r += 10;
+  if(/hila|avri/i.test(v.name)) r += 5;
+  if(/asaf|carmit/i.test(v.name)) r += 2;
+  return r;
+}
+function loadVoices(){
+  hebVoices = speechSynthesis.getVoices().filter(v => /^(he|iw)/i.test(v.lang)).sort((a, b) => rankVoice(b) - rankVoice(a));
+  voiceSel.innerHTML = hebVoices.map((v, k) => `<option value="${k}">${v.name.replace(/ - .*$/, "")}</option>`).join("");
+  if(hebVoices.length){
+    voice = hebVoices[0];
+    narrOn.disabled = false; voiceSel.disabled = false;
+    if(!narrOn.dataset.touched){ narrOn.checked = true; narr = true; }
+    voiceMsg.className = "vmsg"; voiceMsg.textContent = "הכתוביות מוקראות בזמן הסרטון.";
+  } else {
+    narrOn.checked = false; narrOn.disabled = true; voiceSel.disabled = true; narr = false;
+    voiceMsg.className = "vmsg bad";
+    voiceMsg.textContent = "לא נמצא בדפדפן הזה קול בעברית. פתחו את הדף ב-Microsoft Edge, שבו יש קולות עבריים טבעיים.";
+  }
+}
+if(hasTTS){ loadVoices(); speechSynthesis.addEventListener("voiceschanged", loadVoices); }
+else { narrOn.disabled = true; voiceSel.disabled = true; voiceMsg.className = "vmsg bad"; voiceMsg.textContent = "הדפדפן הזה לא תומך בהקראה. פתחו את הדף ב-Microsoft Edge או ב-Chrome."; }
+narrOn.onchange = () => {
+  narrOn.dataset.touched = 1; narr = narrOn.checked;
+  if(!narr) stopSpeech(); else if(playing) snap();
+};
+voiceSel.onchange = () => { voice = hebVoices[+voiceSel.value] || null; if(playing && narr){ stopSpeech(); snap(); } };
+$("rateSel").onchange = e => { rate = +e.target.value; if(playing && narr){ stopSpeech(); snap(); } };
+$("teachOn").onchange = e => stage.classList.toggle("noteach", !e.target.checked);
 
 /* ===== פקדים ===== */
 const seek = $("seek"); seek.max = TOTAL;
-seek.addEventListener("input", () => { seeking = true; t = +seek.value; });
-seek.addEventListener("change", () => { seeking = false; });
+seek.addEventListener("input", () => { seeking = true; t = +seek.value; stopSpeech(); });
+seek.addEventListener("change", () => { seeking = false; if(playing && narr) snap(); });
 $("bPlay").onclick = () => playing ? pause() : play();
 $("bNext").onclick = () => go(sceneAt(t) + 1);
 $("bPrev").onclick = () => { const i = sceneAt(t); go(t - SCENES[i].start > 1.5 ? i : i - 1); };
