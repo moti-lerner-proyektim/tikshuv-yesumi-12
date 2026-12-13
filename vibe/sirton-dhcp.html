@@ -655,7 +655,13 @@ function loadVoices(){
     voice = hebVoices[0];
     narrOn.disabled = false; voiceSel.disabled = false;
     if(!narrOn.dataset.touched){ narrOn.checked = true; narr = true; }
-    voiceMsg.className = "vmsg"; voiceMsg.textContent = "הכתוביות מוקראות בזמן הסרטון.";
+    if(rankVoice(voice) < 10){
+      // רק קול ישן של Windows (Asaf) או קול לא טבעי: מזהירים וממליצים על Edge
+      voiceMsg.className = "vmsg bad";
+      voiceMsg.textContent = "הקול העברי בדפדפן הזה (" + voice.name.replace(/ - .*$/, "").replace(/^Microsoft /, "") + ") ישן ומבטא עברית לא טוב. לקול טבעי, פתחו את הדף ב-Microsoft Edge ובחרו Hila או Avri.";
+    } else {
+      voiceMsg.className = "vmsg"; voiceMsg.textContent = "הכתוביות מוקראות בזמן הסרטון.";
+    }
   } else {
     narrOn.checked = false; narrOn.disabled = true; voiceSel.disabled = true; narr = false;
     voiceMsg.className = "vmsg bad";
