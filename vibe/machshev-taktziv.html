@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון עלויות ציוד ותקציב — דוגמה פעילה</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f6f0e3;--ink:#1e2634;--soft:#4a5468;--gold:#c9971f;--gold-d:#a97c14;--line:#e2d8c1;--bad:#b3402e;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.6}
+  .demo-bar{background:var(--ink);color:#efe7d5;font-size:13px;padding:8px 24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .demo-bar a{color:var(--gold);font-weight:700;text-decoration:none}
+  main{max-width:1100px;margin:0 auto;padding:32px 24px 60px}
+  h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(26px,4vw,38px);margin-bottom:6px}
+  .lead{color:var(--soft);margin-bottom:10px;max-width:75ch}
+  .note{font-size:13px;background:#fff6dd;border:1px solid #ecd9a3;border-radius:10px;padding:8px 14px;margin-bottom:22px;display:inline-block}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 8px 24px rgba(30,38,52,.06)}
+  .panel h2{font-family:'Frank Ruhl Libre',serif;font-size:19px;margin-bottom:12px;border-inline-start:4px solid var(--gold);padding-inline-start:10px}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+  th{background:var(--ink);color:#f3ead0;font-weight:500}
+  td input,td select{font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:#fffdf8;width:100%}
+  td.num{white-space:nowrap;font-weight:500}
+  .w-qty{width:80px}.w-price{width:110px}
+  button{font:inherit;font-weight:700;border:none;border-radius:999px;padding:8px 18px;cursor:pointer}
+  .btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:var(--gold-d)}
+  .btn-line{background:transparent;border:1px solid var(--line);color:var(--soft)}
+  .btn-x{background:transparent;color:var(--bad);padding:2px 8px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  .tot{background:var(--cream);border-radius:12px;padding:14px}
+  .tot span{font-size:13px;color:var(--soft)}
+  .tot b{display:block;font-size:24px;font-family:'Frank Ruhl Libre',serif}
+  .tot.big{background:var(--ink);color:#f3ead0}.tot.big span{color:#d8cfb8}
+  .chart{margin-top:18px}
+  .crow{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;margin-bottom:8px;font-size:14px}
+  .ctrack{background:var(--cream);border-radius:6px;height:18px;overflow:hidden}
+  .cfill{height:100%;background:linear-gradient(90deg,#c9971f,#a97c14);border-radius:6px}
+  .budget{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+  .budget input{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:8px;width:150px}
+  .status{font-weight:700}
+  @media print{.demo-bar,.actions,.btn-x{display:none}}
+</style>
+</head>
+<body>
+<div class="demo-bar"><span>דוגמה פעילה · יחידת Vibe Coding · ליווי פרויקט הגמר יב׳</span><a href="../vibe-coding.html#idea-10">← חזרה להצעה ולפרומפטים</a></div>
+<main>
+  <h1>מחשבון עלויות ציוד ותקציב</h1>
+  <p class="lead">רשימת כל הציוד של הרשת בארגון, עם כמות ומחיר לכל פריט. המחשבון מסכם לפי קטגוריות, מוסיף מע"מ ומשווה לתקציב שהארגון קבע.</p>
+  <div class="note">המחירים כאן הם הערכות לדוגמה בלבד. בפרויקט שלכם בדקו מחירים עדכניים אצל ספקים וציינו את המקור.</div>
+
+  <section class="panel">
+    <h2>רשימת הציוד</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>פריט</th><th>קטגוריה</th><th class="w-qty">כמות</th><th class="w-price">מחיר ליחידה (₪)</th><th>סה"כ</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div class="actions">
+      <button class="btn-line" id="add">+ הוספת פריט</button>
+      <button class="btn-line" id="reset">חזרה לרשימה המקורית</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>סיכום</h2>
+    <div class="budget" style="margin-bottom:16px">
+      <label for="budget">התקציב שהארגון אישר (₪):</label><input id="budget" type="number" value="250000">
+      <label>מע"מ %</label><input id="vat" type="number" value="18" style="width:70px">
+      <span class="status" id="status"></span>
+    </div>
+    <div class="totals">
+      <div class="tot"><span>לפני מע"מ</span><b id="sub"></b></div>
+      <div class="tot"><span>מע"מ</span><b id="vatSum"></b></div>
+      <div class="tot big"><span>סה"כ לתשלום</span><b id="total"></b></div>
+      <div class="tot"><span>מספר פריטים</span><b id="count"></b></div>
+    </div>
+    <div class="chart" id="chart"></div>
+    <div class="actions">
+      <button class="btn-gold" id="copy">העתקת הטבלה</button>
+      <button class="btn-line" onclick="window.print()">הדפסה</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const CATS = ["ניתוב","מיתוג","אלחוט","שרתים","עמדות קצה","כבילה ותשתית","אבטחה","IoT"];
+const DEFAULTS = [
+  ["נתב Cisco ISR 4331","ניתוב",3,9500],
+  ["מתג Cisco Catalyst 2960, 24 פורטים","מיתוג",9,3200],
+  ["מתג ליבה שכבה 3 (Catalyst 3650)","מיתוג",1,14000],
+  ["נקודת גישה אלחוטית","אלחוט",9,1100],
+  ["בקר אלחוטי (WLC)","אלחוט",1,6500],
+  ["שרת (DHCP, DNS, Web, Mail)","שרתים",3,12000],
+  ["מחשב עמדה","עמדות קצה",125,2800],
+  ["מדפסת רשת","עמדות קצה",6,1500],
+  ["ארון תקשורת 42U","כבילה ותשתית",3,3000],
+  ["גליל כבל Cat6 (305 מטר)","כבילה ותשתית",6,700],
+  ["פאץ' פאנל 24 פורטים","כבילה ותשתית",9,250],
+  ["חומת אש (Firewall)","אבטחה",1,8000],
+  ["חיישן IoT (עשן/תנועה)","IoT",12,180]
+];
+const KEY = "vibe-budget-items";
+let items = JSON.parse(localStorage.getItem(KEY) || "null") || DEFAULTS.map(r=>[...r]);
+const tbody = document.getElementById("tbody");
+const fmt = n => "₪" + Math.round(n).toLocaleString("he-IL");
+
+function draw(){
+  tbody.innerHTML = "";
+  items.forEach((it, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><input value="${it[0].replace(/"/g,"&quot;")}"></td>
+      <td><select>${CATS.map(c=>`<option ${c===it[1]?"selected":""}>${c}</option>`).join("")}</select></td>
+      <td><input type="number" min="0" value="${it[2]}"></td>
+      <td><input type="number" min="0" value="${it[3]}"></td>
+      <td class="num"></td><td><button class="btn-x" title="מחיקה">✕</button></td>`;
+    const [name, cat, qty, price] = tr.querySelectorAll("input,select");
+    const upd = () => { items[i] = [name.value, cat.value, Number(qty.value)||0, Number(price.value)||0]; totals(); };
+    [name, cat, qty, price].forEach(el => el.oninput = upd);
+    tr.querySelector(".btn-x").onclick = () => { items.splice(i,1); draw(); };
+    tbody.appendChild(tr);
+  });
+  totals();
+}
+
+function totals(){
+  localStorage.setItem(KEY, JSON.stringify(items));
+  [...tbody.rows].forEach((r,i) => r.cells[4].textContent = fmt(items[i][2]*items[i][3]));
+  const sub = items.reduce((s,it)=>s+it[2]*it[3],0);
+  const vat = sub * (Number(document.getElementById("vat").value)||0) / 100;
+  const total = sub + vat, budget = Number(document.getElementById("budget").value)||0;
+  document.getElementById("sub").textContent = fmt(sub);
+  document.getElementById("vatSum").textContent = fmt(vat);
+  document.getElementById("total").textContent = fmt(total);
+  document.getElementById("count").textContent = items.reduce((s,it)=>s+it[2],0).toLocaleString("he-IL");
+  const st = document.getElementById("status");
+  if(budget){
+    const diff = budget - total;
+    st.textContent = diff >= 0 ? `בתוך התקציב, נשארו ${fmt(diff)}` : `חריגה של ${fmt(-diff)} מהתקציב`;
+    st.style.color = diff >= 0 ? "#2f7d4f" : "#b3402e";
+  } else st.textContent = "";
+  const byCat = {};
+  items.forEach(it => byCat[it[1]] = (byCat[it[1]]||0) + it[2]*it[3]);
+  const max = Math.max(1, ...Object.values(byCat));
+  document.getElementById("chart").innerHTML = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v]) =>
+    `<div class="crow"><span>${c}</span><div class="ctrack"><div class="cfill" style="width:${v/max*100}%"></div></div><span>${fmt(v)} · ${sub?Math.round(v/sub*100):0}%</span></div>`).join("");
+}
+
+document.getElementById("add").onclick = () => { items.push(["פריט חדש","עמדות קצה",1,0]); draw(); };
+document.getElementById("reset").onclick = () => { if(confirm("למחוק את השינויים ולחזור לרשימה המקורית?")){ items = DEFAULTS.map(r=>[...r]); draw(); } };
+document.getElementById("budget").oninput = totals;
+document.getElementById("vat").oninput = totals;
+document.getElementById("copy").onclick = () => {
+  const lines = ["פריט\tקטגוריה\tכמות\tמחיר ליחידה\tסה\"כ", ...items.map(it => [...it, it[2]*it[3]].join("\t"))];
+  navigator.clipboard.writeText(lines.join("\n")).then(()=>{ const b=document.getElementById("copy"); b.textContent="הועתק ✓"; setTimeout(()=>b.textContent="העתקת הטבלה",1500); });
+};
+draw();
+</script>
+</body>
+</html>

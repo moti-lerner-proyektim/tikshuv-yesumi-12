@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון תתי-רשתות לפי מחלקות (VLSM) — דוגמה פעילה</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f6f0e3;--ink:#1e2634;--soft:#4a5468;--gold:#c9971f;--gold-d:#a97c14;--line:#e2d8c1;--ok:#2f7d4f;--bad:#b3402e;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.6}
+  .demo-bar{background:var(--ink);color:#efe7d5;font-size:13px;padding:8px 24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .demo-bar a{color:var(--gold);font-weight:700;text-decoration:none}
+  main{max-width:1050px;margin:0 auto;padding:32px 24px 60px}
+  h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(26px,4vw,38px);margin-bottom:6px}
+  .lead{color:var(--soft);margin-bottom:26px;max-width:70ch}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 8px 24px rgba(30,38,52,.06)}
+  .panel h2{font-family:'Frank Ruhl Libre',serif;font-size:20px;margin-bottom:12px;border-inline-start:4px solid var(--gold);padding-inline-start:10px}
+  label{font-weight:500;font-size:14px}
+  input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;width:100%}
+  input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin-bottom:8px;align-items:center}
+  .base{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:end}
+  .opts{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+  .opts label{display:flex;align-items:center;gap:6px;font-weight:400}
+  .opts input[type=checkbox]{width:auto}
+  .opts input[type=number]{width:80px}
+  button{font:inherit;font-weight:700;border:none;border-radius:999px;padding:9px 20px;cursor:pointer}
+  .btn-gold{background:var(--gold);color:#fff}
+  .btn-gold:hover{background:var(--gold-d)}
+  .btn-line{background:transparent;border:1px solid var(--line);color:var(--soft)}
+  .btn-x{background:transparent;color:var(--bad);font-size:18px;padding:4px 10px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .msg{margin-top:12px;font-weight:500}
+  .msg.bad{color:var(--bad)} .msg.ok{color:var(--ok)}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px;direction:rtl}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th{background:#1e2634;color:#f3ead0;font-weight:500}
+  td.ip{direction:ltr;text-align:left;font-family:Consolas,monospace}
+  tr:nth-child(even) td{background:#fbf8f1}
+  .bar{height:22px;display:flex;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin-top:14px}
+  .bar div{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;overflow:hidden;white-space:nowrap}
+  .legend{font-size:12px;color:var(--soft);margin-top:6px}
+  .summary{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+  .summary div{background:var(--cream);border-radius:10px;padding:8px 14px;font-size:14px}
+  .summary b{font-size:18px;display:block}
+</style>
+</head>
+<body>
+<div class="demo-bar"><span>דוגמה פעילה · יחידת Vibe Coding · ליווי פרויקט הגמר יב׳</span><a href="../vibe-coding.html#idea-5">← חזרה להצעה ולפרומפטים</a></div>
+<main>
+  <h1>מחשבון תתי-רשתות לפי מחלקות</h1>
+  <p class="lead">מזינים את כתובת הרשת של הארגון ואת מספר המחשבים בכל מחלקה, והמחשבון בונה תוכנית כתובות בשיטת VLSM: המחלקה הגדולה מקבלת את תת-הרשת הראשונה, וכל מחלקה מקבלת בדיוק את הגודל שהיא צריכה.</p>
+
+  <section class="panel">
+    <h2>1. רשת הבסיס</h2>
+    <div class="base">
+      <div><label for="base">כתובת הרשת של הארגון</label><input id="base" dir="ltr" value="192.168.10.0/24"></div>
+      <div><label>דוגמה</label><div style="font-size:13px;color:var(--soft)">192.168.10.0/24 או 10.0.0.0/22</div></div>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="gw" checked> לשמור כתובת לנתב (שער ברירת מחדל) בכל מחלקה</label>
+      <label>תוספת גדילה <input type="number" id="grow" value="20" min="0" max="200">%</label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. המחלקות</h2>
+    <div class="row" style="font-size:13px;color:var(--soft)"><span>שם המחלקה</span><span>מספר מחשבים ומכשירים</span><span></span></div>
+    <div id="rows"></div>
+    <div class="actions">
+      <button class="btn-line" id="add">+ הוספת מחלקה</button>
+      <button class="btn-gold" id="calc">חישוב תוכנית הכתובות</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section class="panel" id="out" hidden>
+    <h2>3. תוכנית הכתובות</h2>
+    <div class="summary" id="summary"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>מחלקה</th><th>נדרש</th><th>כתובת רשת</th><th>מסכה</th><th>טווח שמיש</th><th>Broadcast</th><th>כתובות שמישות</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div class="bar" id="bar"></div>
+    <div class="legend">הפס מראה איזה חלק ממרחב הכתובות כל מחלקה תופסת. החלק האפור פנוי לגדילה בעתיד.</div>
+    <div class="actions">
+      <button class="btn-gold" id="copy">העתקת הטבלה (להדבקה ב-Word או ב-Excel)</button>
+      <button class="btn-line" onclick="window.print()">הדפסה</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const defaults = [["הנהלה",12],["כספים",25],["פיתוח",50],["מכירות",30],["IT",8]];
+const colors = ["#1e2634","#c9971f","#2e5c8a","#6d4fb3","#2f7d4f","#b3402e","#4a3626","#3d7a8a"];
+const rowsEl = document.getElementById("rows");
+
+function addRow(name="", hosts=""){
+  const r = document.createElement("div");
+  r.className = "row";
+  r.innerHTML = `<input class="n" placeholder="לדוגמה: כספים" value="${name}">
+                 <input class="h" type="number" min="1" placeholder="לדוגמה: 25" value="${hosts}">
+                 <button class="btn-x" title="מחיקה">✕</button>`;
+  r.querySelector(".btn-x").onclick = () => r.remove();
+  rowsEl.appendChild(r);
+}
+defaults.forEach(d => addRow(d[0], d[1]));
+document.getElementById("add").onclick = () => addRow();
+
+// --- כלי עזר לכתובות IP ---
+const ipToInt = ip => ip.split(".").reduce((a,o) => (a*256) + Number(o), 0);
+const intToIp = n => [24,16,8,0].map(s => Math.floor(n / 2**s) % 256).join(".");
+const maskOf = p => intToIp(p === 0 ? 0 : (2**32 - 2**(32-p)));
+function validIp(ip){
+  const p = ip.split(".");
+  return p.length === 4 && p.every(o => /^\d+$/.test(o) && Number(o) <= 255);
+}
+
+let lastPlan = [];
+function calculate(){
+  const msg = document.getElementById("msg");
+  msg.className = "msg"; msg.textContent = "";
+  const [ip, pfx] = document.getElementById("base").value.trim().split("/");
+  const prefix = Number(pfx);
+  if(!validIp(ip || "") || !(prefix >= 8 && prefix <= 30)){
+    msg.className = "msg bad"; msg.textContent = "כתובת הבסיס לא תקינה. כתבו בפורמט 192.168.10.0/24 (מסכה בין /8 ל-/30).";
+    return;
+  }
+  const size = 2 ** (32 - prefix);
+  const base = Math.floor(ipToInt(ip) / size) * size;   // מיישרים לתחילת הרשת
+  const gw = document.getElementById("gw").checked ? 1 : 0;
+  const grow = Number(document.getElementById("grow").value) || 0;
+
+  const depts = [...rowsEl.querySelectorAll(".row")].map(r => ({
+    name: r.querySelector(".n").value.trim() || "ללא שם",
+    hosts: Number(r.querySelector(".h").value)
+  })).filter(d => d.hosts > 0);
+  if(!depts.length){ msg.className="msg bad"; msg.textContent="הוסיפו לפחות מחלקה אחת עם מספר מחשבים."; return; }
+
+  depts.forEach(d => {
+    d.need = Math.ceil(d.hosts * (1 + grow/100)) + gw;   // כמה כתובות שמישות צריך
+    let block = 4; while(block - 2 < d.need) block *= 2;  // +2: כתובת רשת ו-Broadcast
+    d.block = block; d.prefix = 32 - Math.log2(block);
+  });
+  depts.sort((a,b) => b.block - a.block);                // VLSM: מהגדולה לקטנה
+
+  let cur = base;
+  for(const d of depts){
+    d.net = cur; cur += d.block;
+  }
+  if(cur - base > size){
+    msg.className = "msg bad";
+    msg.textContent = `המחלקות צריכות ${cur-base} כתובות, אבל ברשת /${prefix} יש רק ${size}. הגדילו את הרשת (למשל /${prefix-1}) או הקטינו את תוספת הגדילה.`;
+    document.getElementById("out").hidden = true;
+    return;
+  }
+  msg.className = "msg ok"; msg.textContent = "התוכנית מוכנה. היא מופיעה למטה.";
+  lastPlan = depts;
+  render(depts, base, size, prefix, cur - base);
+}
+
+function render(depts, base, size, prefix, used){
+  const tb = document.getElementById("tbody");
+  tb.innerHTML = depts.map(d => `<tr>
+    <td>${d.name}</td><td>${d.hosts}</td>
+    <td class="ip">${intToIp(d.net)}/${d.prefix}</td>
+    <td class="ip">${maskOf(d.prefix)}</td>
+    <td class="ip">${intToIp(d.net+1)} – ${intToIp(d.net+d.block-2)}</td>
+    <td class="ip">${intToIp(d.net+d.block-1)}</td>
+    <td>${d.block-2}</td></tr>`).join("");
+  document.getElementById("summary").innerHTML =
+    `<div>רשת הארגון<b dir="ltr">${intToIp(base)}/${prefix}</b></div>
+     <div>כתובות בשימוש<b>${used} מתוך ${size}</b></div>
+     <div>נשאר פנוי<b>${Math.round((size-used)/size*100)}%</b></div>`;
+  document.getElementById("bar").innerHTML = depts.map((d,i) =>
+    `<div style="width:${d.block/size*100}%;background:${colors[i%colors.length]}" title="${d.name}">${d.name}</div>`).join("")
+    + `<div style="flex:1;background:#d9d2c2"></div>`;
+  document.getElementById("out").hidden = false;
+}
+
+document.getElementById("calc").onclick = calculate;
+document.getElementById("copy").onclick = () => {
+  const head = "מחלקה\tנדרש\tכתובת רשת\tמסכה\tטווח שמיש\tBroadcast\tכתובות שמישות";
+  const lines = lastPlan.map(d => [d.name, d.hosts, intToIp(d.net)+"/"+d.prefix, maskOf(d.prefix),
+    intToIp(d.net+1)+" - "+intToIp(d.net+d.block-2), intToIp(d.net+d.block-1), d.block-2].join("\t"));
+  navigator.clipboard.writeText([head, ...lines].join("\n"))
+    .then(() => { const b = document.getElementById("copy"); b.textContent = "הועתק ✓"; setTimeout(()=>b.textContent="העתקת הטבלה (להדבקה ב-Word או ב-Excel)",1500); });
+};
+calculate();
+</script>
+</body>
+</html>

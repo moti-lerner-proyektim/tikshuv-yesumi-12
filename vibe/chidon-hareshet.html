@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>חידון: הרשת של נובה מערכות — דוגמה פעילה</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f6f0e3;--ink:#1e2634;--soft:#4a5468;--gold:#c9971f;--gold-d:#a97c14;--line:#e2d8c1;--ok:#2f7d4f;--bad:#b3402e;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.6;min-height:100vh}
+  .demo-bar{background:var(--ink);color:#efe7d5;font-size:13px;padding:8px 24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .demo-bar a{color:var(--gold);font-weight:700;text-decoration:none}
+  main{max-width:760px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+  .lead{color:var(--soft);margin-bottom:22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 10px 30px rgba(30,38,52,.08)}
+  .top{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-bottom:8px}
+  .progress{height:8px;background:var(--cream);border-radius:999px;overflow:hidden;margin-bottom:20px}
+  .progress div{height:100%;background:var(--gold);transition:width .3s}
+  .topic{display:inline-block;font-size:12px;font-weight:700;color:var(--gold-d);background:rgba(201,151,31,.12);padding:3px 12px;border-radius:999px;margin-bottom:10px}
+  .q{font-family:'Frank Ruhl Libre',serif;font-size:21px;font-weight:700;margin-bottom:18px}
+  .opt{display:block;width:100%;text-align:right;font:inherit;font-size:16px;background:#fffdf8;border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
+  .opt:hover:not(:disabled){border-color:var(--gold)}
+  .opt.right{border-color:var(--ok);background:#eaf5ee}
+  .opt.wrong{border-color:var(--bad);background:#fbecea}
+  .opt:disabled{cursor:default}
+  .ltr{direction:ltr;unicode-bidi:embed;font-family:Consolas,monospace}
+  .explain{margin-top:8px;padding:12px 16px;border-radius:12px;background:var(--cream);font-size:15px;display:none}
+  .explain.show{display:block}
+  .next{margin-top:16px;font:inherit;font-weight:700;background:var(--ink);color:#f3ead0;border:none;border-radius:999px;padding:10px 26px;cursor:pointer;display:none}
+  .next.show{display:inline-block}
+  .result{text-align:center}
+  .score{font-family:'Frank Ruhl Libre',serif;font-size:64px;font-weight:900;color:var(--gold-d)}
+  .review{text-align:right;margin-top:18px;font-size:14px}
+  .review li{margin-bottom:6px;list-style:none}
+  .start{font:inherit;font-weight:700;background:var(--gold);color:#fff;border:none;border-radius:999px;padding:12px 30px;cursor:pointer;font-size:17px;margin-top:16px}
+  .facts{font-size:14px;color:var(--soft);background:var(--cream);border-radius:12px;padding:12px 16px;margin:16px 0;text-align:right}
+</style>
+</head>
+<body>
+<div class="demo-bar"><span>דוגמה פעילה · יחידת Vibe Coding · ליווי פרויקט הגמר יב׳</span><a href="../vibe-coding.html#idea-29">← חזרה להצעה ולפרומפטים</a></div>
+<main>
+  <h1>חידון: הרשת של נובה מערכות</h1>
+  <p class="lead">עשר שאלות על הרשת שתכננו לחברה הבדויה "נובה מערכות". כל שאלה מגיעה עם הסבר, כך שגם טעות מלמדת משהו.</p>
+  <div class="card" id="app"></div>
+</main>
+
+<script>
+const QUESTIONS = [
+  {topic:"תכנון כתובות", q:"למחלקת הפיתוח יש 50 מחשבים. מה המסכה הקטנה ביותר שמספיקה לה?",
+   opts:["/27 (30 כתובות שמישות)","/26 (62 כתובות שמישות)","/25 (126 כתובות שמישות)","/24 (254 כתובות שמישות)"], a:1,
+   ex:"במסכה /26 יש 64 כתובות, מתוכן 62 שמישות (בלי כתובת הרשת וה-Broadcast). זה מספיק ל-50 מחשבים ולנתב. /27 קטן מדי, ו-/25 מבזבז כתובות."},
+  {topic:"תכנון כתובות", q:"מחלקת הכספים קיבלה את הרשת 192.168.10.32/27. מה כתובת ה-Broadcast שלה?",
+   opts:["192.168.10.63","192.168.10.64","192.168.10.47","192.168.10.255"], a:0,
+   ex:"במסכה /27 כל רשת היא בגודל 32. הרשת מתחילה ב-32 ומסתיימת ב-63, ולכן 63 היא כתובת ה-Broadcast."},
+  {topic:"VLAN", q:"למה חילקנו את המחלקות של נובה ל-VLANs נפרדים?",
+   opts:["כדי שהאינטרנט יהיה מהיר יותר","כדי להפריד בין מחלקות, להקטין Broadcast ולשלוט מי מדבר עם מי","כי Packet Tracer לא עובד בלי VLAN","כדי לחסוך בכבלים"], a:1,
+   ex:"כל VLAN הוא רשת לוגית נפרדת: Broadcast לא עובר בין VLANs, וההפרדה מאפשרת לקבוע חוקי גישה בין המחלקות."},
+  {topic:"מיתוג", q:"איזה סוג פורט מחבר בין המתג לנתב ב-Router on a Stick?",
+   opts:["Access","Trunk","Console","Auxiliary"], a:1,
+   ex:"פורט Trunk מעביר כמה VLANs על אותו כבל, וכל מסגרת מסומנת בתג 802.1Q כדי שהנתב ידע לאיזה VLAN היא שייכת."},
+  {topic:"ניתוב בין VLANs", q:"איזו פקודה בממשק המשנה g0/0.20 של הנתב משייכת אותו ל-VLAN 20?",
+   opts:["switchport access vlan 20","vlan 20","encapsulation dot1Q 20","ip vlan 20"], a:2,
+   ex:"encapsulation dot1Q 20 אומרת לממשק המשנה לקבל ולשלוח מסגרות עם תג VLAN 20. switchport היא פקודה של מתג, לא של נתב."},
+  {topic:"שרתים", q:"עובד חדש מחבר מחשב במחלקת המכירות ומקבל כתובת IP לבד. איזה שירות עשה את זה?",
+   opts:["DNS","DHCP","HTTP","SMTP"], a:1,
+   ex:"DHCP מחלק אוטומטית כתובת IP, מסכה, שער ברירת מחדל ושרת DNS. DNS רק מתרגם שמות לכתובות."},
+  {topic:"שרתים", q:"העובד כותב בדפדפן intranet.nova.local והאתר הפנימי נפתח. איזה שירות תרגם את השם לכתובת?",
+   opts:["DNS","DHCP","NAT","FTP"], a:0,
+   ex:"שרת ה-DNS מחזיק רשומה שמקשרת את השם intranet.nova.local לכתובת ה-IP של שרת ה-Web."},
+  {topic:"אבטחה", q:"מה ההבדל העיקרי בין SSH ל-Telnet בגישה מרחוק לציוד?",
+   opts:["SSH מהיר יותר","SSH מצפין את התקשורת, Telnet שולח הכל כטקסט גלוי","Telnet עובד רק באלחוט","אין הבדל"], a:1,
+   ex:"ב-Telnet הסיסמה עוברת ברשת כטקסט גלוי שאפשר לקרוא. SSH מצפין, ולכן בפרויקט מגדירים SSH ומשביתים Telnet."},
+  {topic:"NAT", q:"125 מחשבים בנובה יוצאים לאינטרנט דרך כתובת ציבורית אחת. איך קוראים לשיטה?",
+   opts:["NAT סטטי","PAT (NAT Overload)","VLAN Trunking","OSPF"], a:1,
+   ex:"ב-PAT הרבה כתובות פנימיות חולקות כתובת ציבורית אחת, והנתב מבדיל ביניהן לפי מספרי פורטים."},
+  {topic:"ניתוב", q:"שלושת הסניפים של נובה (תל אביב, חיפה, באר שבע) צריכים ללמוד זה את רשתות זה אוטומטית. מה נגדיר?",
+   opts:["ניתוב סטטי בלבד","פרוטוקול ניתוב דינמי כמו OSPF","עוד VLANs","שרת DHCP נוסף"], a:1,
+   ex:"ב-OSPF הנתבים מפרסמים זה לזה את הרשתות שלהם ומתעדכנים לבד כשמשהו משתנה. בניתוב סטטי צריך לכתוב כל נתיב ידנית."}
+];
+
+const app = document.getElementById("app");
+let order, i, score, answers;
+
+function shuffle(a){ for(let k=a.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [a[k],a[j]]=[a[j],a[k]]; } return a; }
+// עוטפים ביטויים טכניים (כתובות, מסכות, פקודות) כדי שיוצגו משמאל לימין בתוך טקסט בעברית
+const fix = t => t.replace(/[A-Za-z0-9.\/]*\/[A-Za-z0-9.\/]*[A-Za-z0-9]|\d+(\.\d+){3}|\b\d{3}\.\w+\b|\b[a-z]+(\.[a-z]+)+\b/g, m => `<bdi dir="ltr">${m}</bdi>`);
+
+function intro(){
+  app.innerHTML = `<div class="result">
+    <div class="q">מוכנים לבדוק כמה אתם מכירים את הרשת?</div>
+    <div class="facts">נובה מערכות: 3 סניפים · 5 מחלקות · 125 עמדות · VLAN לכל מחלקה · Router on a Stick · שרתי DHCP, DNS ו-Web · OSPF בין הסניפים · PAT ליציאה לאינטרנט</div>
+    <button class="start" id="go">מתחילים</button></div>`;
+  document.getElementById("go").onclick = start;
+}
+function start(){ order = shuffle([...QUESTIONS.keys()]); i = 0; score = 0; answers = []; ask(); }
+
+function ask(){
+  const Q = QUESTIONS[order[i]];
+  const opts = shuffle(Q.opts.map((t,k)=>({t, right:k===Q.a})));
+  app.innerHTML = `<div class="top"><span>שאלה ${i+1} מתוך ${QUESTIONS.length}</span><span>ניקוד: ${score}</span></div>
+    <div class="progress"><div style="width:${i/QUESTIONS.length*100}%"></div></div>
+    <span class="topic">${Q.topic}</span><div class="q">${fix(Q.q)}</div>
+    <div id="opts"></div><div class="explain" id="ex"></div>
+    <button class="next" id="next">${i+1<QUESTIONS.length?"לשאלה הבאה":"לתוצאה"}</button>`;
+  const box = document.getElementById("opts");
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.innerHTML = fix(o.t);
+    b.onclick = () => {
+      box.querySelectorAll(".opt").forEach((x,k) => { x.disabled = true; if(opts[k].right) x.classList.add("right"); });
+      if(o.right) score++; else b.classList.add("wrong");
+      answers.push({q:Q.q, ok:o.right});
+      const ex = document.getElementById("ex");
+      ex.innerHTML = (o.right ? "<b>נכון!</b> " : "<b>לא בדיוק.</b> ") + fix(Q.ex);
+      ex.classList.add("show"); document.getElementById("next").classList.add("show");
+    };
+    box.appendChild(b);
+  });
+  document.getElementById("next").onclick = () => { i++; i < QUESTIONS.length ? ask() : result(); };
+}
+
+function result(){
+  const pct = Math.round(score/QUESTIONS.length*100);
+  const msg = pct >= 90 ? "מצוין! אתם מכירים את הרשת לעומק." : pct >= 60 ? "יפה מאוד. עברו על השאלות שפספסתם." : "כדאי לחזור על מודולי הפרויקט ולנסות שוב.";
+  app.innerHTML = `<div class="result"><div class="score">${score}/${QUESTIONS.length}</div>
+    <div class="q">${msg}</div>
+    <ul class="review">${answers.map(a=>`<li>${a.ok?"✅":"❌"} ${fix(a.q)}</li>`).join("")}</ul>
+    <button class="start" id="again">משחקים שוב</button></div>`;
+  document.getElementById("again").onclick = start;
+}
+intro();
+</script>
+</body>
+</html>
