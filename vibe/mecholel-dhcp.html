@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחולל מאגרי DHCP — דוגמה פעילה</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f6f0e3;--ink:#1e2634;--soft:#4a5468;--gold:#c9971f;--gold-d:#a97c14;--line:#e2d8c1;--ok:#2f7d4f;--bad:#b3402e;--warn:#9a6a00;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.6}
+  .demo-bar{background:var(--ink);color:#efe7d5;font-size:13px;padding:8px 24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .demo-bar a{color:var(--gold);font-weight:700;text-decoration:none}
+  main{max-width:1100px;margin:0 auto;padding:32px 24px 60px}
+  h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(26px,4vw,38px);margin-bottom:6px}
+  .lead{color:var(--soft);margin-bottom:26px;max-width:75ch}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 8px 24px rgba(30,38,52,.06)}
+  .panel h2{font-family:'Frank Ruhl Libre',serif;font-size:20px;margin-bottom:12px;border-inline-start:4px solid var(--gold);padding-inline-start:10px}
+  label{font-weight:500;font-size:14px}
+  input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;width:100%}
+  input:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  input.ltr{direction:ltr;text-align:left;font-family:Consolas,monospace}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .hint{font-size:12px;color:var(--soft);font-weight:400}
+  .row{display:grid;grid-template-columns:90px 1.2fr 1.6fr 110px auto;gap:10px;margin-bottom:8px;align-items:center}
+  .row.head{font-size:13px;color:var(--soft);font-weight:500}
+  .mode{display:flex;gap:22px;flex-wrap:wrap;margin:6px 0 4px}
+  .mode label{display:flex;gap:6px;align-items:center;font-weight:400}
+  .mode input{width:auto}
+  #serverBox{margin-top:12px}
+  button{font:inherit;font-weight:700;border:none;border-radius:999px;padding:9px 20px;cursor:pointer}
+  .btn-gold{background:var(--gold);color:#fff}
+  .btn-gold:hover{background:var(--gold-d)}
+  .btn-line{background:transparent;border:1px solid var(--line);color:var(--soft)}
+  .btn-x{background:transparent;color:var(--bad);font-size:18px;padding:4px 10px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .msgs{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .msg{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500}
+  .msg.bad{background:#fbe9e5;color:var(--bad)}
+  .msg.warn{background:#fbf2dc;color:var(--warn)}
+  .msg.ok{background:#e6f3ea;color:var(--ok)}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}
+  th{background:var(--ink);color:#f3ead0;font-weight:500}
+  th small{display:block;font-weight:400;color:#cfc4a8;font-size:11px;white-space:normal;min-width:110px}
+  td.ip{direction:ltr;text-align:left;font-family:Consolas,monospace}
+  tr:nth-child(even) td{background:#fbf8f1}
+  pre{direction:ltr;text-align:left;background:#1e2634;color:#f3ead0;border-radius:10px;padding:16px;font-family:Consolas,monospace;font-size:14px;line-height:1.55;overflow-x:auto;white-space:pre}
+  pre .c{color:#9fb0c8}
+  .note{font-size:13px;color:var(--soft);margin-top:10px}
+  footer{text-align:center;color:var(--soft);font-size:13px;margin-top:30px}
+  @media (max-width:700px){.row{grid-template-columns:70px 1fr 1fr;}.row .ex{grid-column:span 2}.row.head{display:none}}
+  @media print{.demo-bar,.actions,button{display:none}.panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="demo-bar"><span>דוגמה פעילה · יחידת Vibe Coding · ליווי פרויקט הגמר יב׳</span><a href="../vibe-coding.html#idea-18">← חזרה להצעה ולפרומפטים</a></div>
+<main>
+  <h1>מחולל מאגרי DHCP</h1>
+  <p class="lead">מזינים את ה-VLANs ואת הרשתות של הפרויקט, ומקבלים את פקודות ה-DHCP לנתב (או את הנתונים להגדרת שרת DHCP ב-Packet Tracer), כולל הכתובות שמוחרגות. הכלי לא מסתיר את הפקודות: כל פקודה מופיעה לפני שמעתיקים אותה, כדי שתבינו מה אתם שולחים לנתב.</p>
+
+  <section class="panel">
+    <h2>1. איפה רץ ה-DHCP?</h2>
+    <div class="mode">
+      <label><input type="radio" name="mode" value="router" checked> על הנתב (Router-on-a-Stick)</label>
+      <label><input type="radio" name="mode" value="server"> על שרת DHCP נפרד</label>
+    </div>
+    <div class="grid3" style="margin-top:10px">
+      <div><label for="dns">כתובת שרת ה-DNS</label><input id="dns" class="ltr" value="192.168.20.114"></div>
+      <div><label for="domain">שם דומיין <span class="hint">(לא חובה)</span></label><input id="domain" class="ltr" value="gilboa.local"></div>
+      <div><label for="iface">הממשק של הנתב שמחובר למתג</label><input id="iface" class="ltr" value="g0/0"><div class="hint">ממנו נבנים שמות ממשקי המשנה, למשל g0/0.20</div></div>
+    </div>
+    <div id="serverBox" hidden>
+      <div class="grid3">
+        <div><label for="srv">כתובת שרת ה-DHCP</label><input id="srv" class="ltr" value="192.168.20.115"></div>
+      </div>
+      <p class="note">כששרת ה-DHCP נמצא ב-VLAN אחר, מחשב לא יכול להגיע אליו בשידור (Broadcast), כי הנתב לא מעביר שידורים בין רשתות. הפקודה <b dir="ltr">ip helper-address</b> על ממשק המשנה של כל VLAN אחר אומרת לנתב להעביר את בקשת ה-DHCP לשרת.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. המאגרים</h2>
+    <div class="row head"><span>VLAN</span><span>שם המאגר (באנגלית)</span><span>רשת בפורמט CIDR</span><span>כמה להחריג</span><span></span></div>
+    <div id="rows"></div>
+    <p class="hint">"כמה להחריג": כמה כתובות בתחילת הרשת לא יחולקו למחשבים. הכתובת הראשונה היא של הנתב (שער ברירת המחדל), והשאר למדפסות, לשרתים ולציוד עם כתובת קבועה. לכן המינימום הוא 1.</p>
+    <div class="actions">
+      <button class="btn-line" id="add">+ הוספת מאגר</button>
+      <button class="btn-gold" id="calc">יצירת ההגדרות</button>
+    </div>
+    <div class="msgs" id="msgs"></div>
+  </section>
+
+  <section class="panel" id="outTable" hidden>
+    <h2>3. טבלת המאגרים</h2>
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>VLAN<small>מספר ה-VLAN של המחלקה</small></th>
+        <th>שם המאגר<small>Pool Name</small></th>
+        <th>רשת<small>כתובת הרשת והמסכה</small></th>
+        <th>שער ברירת מחדל<small>Default Gateway: הכתובת של ממשק המשנה בנתב</small></th>
+        <th>מוחרגות<small>כתובות שלא יחולקו</small></th>
+        <th>כתובת ראשונה<small>Start IP: ממנה מתחילים לחלק</small></th>
+        <th>כתובת אחרונה<small>לפני כתובת ה-Broadcast</small></th>
+        <th>יחולקו<small>Maximum Users</small></th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div class="actions">
+      <button class="btn-gold" id="copyTable">העתקת הטבלה (ל-Word או ל-Excel)</button>
+      <button class="btn-line" onclick="window.print()">הדפסה</button>
+    </div>
+  </section>
+
+  <section class="panel" id="outCmd" hidden>
+    <h2 id="cmdTitle">4. פקודות לנתב</h2>
+    <pre id="cmd"></pre>
+    <div class="actions"><button class="btn-gold" id="copyCmd">העתקת הפקודות</button></div>
+    <p class="note" id="cmdNote"></p>
+  </section>
+
+  <section class="panel" id="outServer" hidden>
+    <h2>5. הגדרת השרת ב-Packet Tracer</h2>
+    <p class="note" style="margin:0 0 10px">בשרת: Services ← DHCP ← מוסיפים מאגר לכל שורה (Add), ובסוף מפעילים את השירות (On).</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Pool Name</th><th>Default Gateway</th><th>DNS Server</th><th>Start IP Address</th><th>Subnet Mask</th><th>Maximum Number of Users</th></tr></thead>
+      <tbody id="srvBody"></tbody>
+    </table></div>
+  </section>
+
+  <footer>נבנה בשיטת Vibe Coding בעזרת Claude · דוגמה לתוצר של תלמיד יב׳ · הנתונים של החברה הבדויה "גלבוע הנדסה"</footer>
+</main>
+
+<script>
+// ===== נתוני הפרויקט (אפשר לשנות בטבלה) =====
+const defaults = [
+  [10, "MANAGEMENT", "192.168.20.96/28", 3],
+  [20, "FINANCE",    "192.168.20.64/27", 5],
+  [30, "SALES",      "192.168.20.0/26",  10],
+  [40, "IT",         "192.168.20.112/28", 5]
+];
+
+// ===== כלי עזר לכתובות IP =====
+const ipToInt = ip => ip.split(".").reduce((a, o) => a * 256 + Number(o), 0);
+const intToIp = n => [24, 16, 8, 0].map(s => Math.floor(n / 2 ** s) % 256).join(".");
+const maskOf = p => intToIp(2 ** 32 - 2 ** (32 - p));
+const validIp = ip => {
+  const p = String(ip).trim().split(".");
+  return p.length === 4 && p.every(o => /^\d{1,3}$/.test(o) && Number(o) <= 255);
+};
+
+// חישוב מאגר אחד. מחזיר אובייקט עם כל הנתונים, או שגיאה
+function calcPool(vlan, name, cidr, exclude) {
+  const out = { vlan, name, cidr, exclude, errors: [], warns: [] };
+  const parts = String(cidr).trim().split("/");
+  const prefix = Number(parts[1]);
+  if (!validIp(parts[0] || "") || !Number.isInteger(prefix) || prefix < 16 || prefix > 30) {
+    out.errors.push(`VLAN ${vlan}: הרשת "${cidr}" לא תקינה. כתבו כתובת רשת ומסכה, למשל 192.168.20.64/27 (מסכה בין /16 ל-/30).`);
+    return out;
+  }
+  const size = 2 ** (32 - prefix);
+  const given = ipToInt(parts[0]);
+  const net = Math.floor(given / size) * size;          // תחילת הרשת האמיתית
+  if (net !== given) {
+    out.warns.push(`VLAN ${vlan}: ${parts[0]} היא לא כתובת רשת של /${prefix}. הכלי השתמש ב-${intToIp(net)}/${prefix}. בדקו שזו הכוונה.`);
+  }
+  const usable = size - 2;
+  if (!/^[A-Za-z0-9_-]+$/.test(name)) {
+    out.errors.push(`VLAN ${vlan}: שם המאגר "${name}" לא יתקבל בנתב. כתבו אותו באותיות באנגלית, בלי רווחים (אפשר _ או -).`);
+  }
+  if (!Number.isInteger(exclude) || exclude < 1) {
+    out.errors.push(`VLAN ${vlan}: צריך להחריג לפחות כתובת אחת, הכתובת של הנתב.`);
+  } else if (exclude > usable - 1) {
+    out.errors.push(`VLAN ${vlan}: ברשת /${prefix} יש רק ${usable} כתובות שמישות, אז אי אפשר להחריג ${exclude} ועדיין לחלק כתובות.`);
+  }
+  Object.assign(out, {
+    prefix, size, net,
+    mask: maskOf(prefix),
+    gw: net + 1,                       // הכתובת הראשונה: הנתב
+    exFrom: net + 1,
+    exTo: net + exclude,               // כולל את הנתב
+    start: net + exclude + 1,          // מיד אחרי המוחרגות
+    end: net + size - 2,               // לפני ה-Broadcast
+    bcast: net + size - 1
+  });
+  out.count = out.end - out.start + 1;
+  return out;
+}
+
+// בדיקה אם שתי רשתות חופפות
+const overlaps = (a, b) => a.net <= b.net + b.size - 1 && b.net <= a.net + a.size - 1;
+
+// ===== טבלת הקלט =====
+const rowsEl = document.getElementById("rows");
+function addRow(vlan = "", name = "", cidr = "", ex = 1) {
+  const r = document.createElement("div");
+  r.className = "row";
+  r.innerHTML = `<input class="v ltr" type="number" min="1" max="4094" value="${vlan}" placeholder="20">
+    <input class="n ltr" value="${name}" placeholder="FINANCE">
+    <input class="c ltr" value="${cidr}" placeholder="192.168.20.64/27">
+    <input class="e ltr ex" type="number" min="1" value="${ex}">
+    <button class="btn-x" title="מחיקה">✕</button>`;
+  r.querySelector(".btn-x").onclick = () => r.remove();
+  rowsEl.appendChild(r);
+}
+defaults.forEach(d => addRow(...d));
+document.getElementById("add").onclick = () => addRow();
+
+// ===== מצב: נתב או שרת =====
+const modeOf = () => document.querySelector('input[name="mode"]:checked').value;
+document.querySelectorAll('input[name="mode"]').forEach(r => r.onchange = () => {
+  document.getElementById("serverBox").hidden = modeOf() !== "server";
+  generate();
+});
+
+let lastPools = [];
+function show(list) {
+  document.getElementById("msgs").innerHTML =
+    list.map(([cls, t]) => `<div class="msg ${cls}">${t}</div>`).join("");
+}
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+function generate() {
+  const mode = modeOf();
+  const dns = document.getElementById("dns").value.trim();
+  const domain = document.getElementById("domain").value.trim();
+  const iface = document.getElementById("iface").value.trim() || "g0/0";
+  const srv = document.getElementById("srv").value.trim();
+  const msgs = [];
+
+  const pools = [...rowsEl.querySelectorAll(".row")].map(r => calcPool(
+    Number(r.querySelector(".v").value),
+    r.querySelector(".n").value.trim(),
+    r.querySelector(".c").value.trim(),
+    Number(r.querySelector(".e").value)
+  ));
+  if (!pools.length) msgs.push(["bad", "הוסיפו לפחות מאגר אחד."]);
+  if (!validIp(dns)) msgs.push(["bad", "כתובת שרת ה-DNS לא תקינה."]);
+  if (mode === "server" && !validIp(srv)) msgs.push(["bad", "כתובת שרת ה-DHCP לא תקינה."]);
+
+  pools.forEach(p => {
+    if (!Number.isInteger(p.vlan) || p.vlan < 1 || p.vlan > 4094) msgs.push(["bad", `מספר VLAN "${p.vlan || ""}" לא תקין (1 עד 4094).`]);
+    p.errors.forEach(t => msgs.push(["bad", t]));
+    p.warns.forEach(t => msgs.push(["warn", t]));
+  });
+  // VLAN כפול ורשתות חופפות
+  for (let i = 0; i < pools.length; i++) for (let j = i + 1; j < pools.length; j++) {
+    const a = pools[i], b = pools[j];
+    if (a.vlan === b.vlan) msgs.push(["bad", `VLAN ${a.vlan} מופיע פעמיים.`]);
+    if (a.size && b.size && overlaps(a, b))
+      msgs.push(["bad", `הרשתות של VLAN ${a.vlan} (${intToIp(a.net)}/${a.prefix}) ושל VLAN ${b.vlan} (${intToIp(b.net)}/${b.prefix}) חופפות. כל VLAN צריך רשת משלו.`]);
+  }
+  const ok = !msgs.some(m => m[0] === "bad");
+  ["outTable", "outCmd", "outServer"].forEach(id => document.getElementById(id).hidden = true);
+  if (!ok) { show(msgs); return; }
+
+  pools.sort((a, b) => a.vlan - b.vlan);
+  lastPools = pools;
+  const dnsInt = ipToInt(dns);
+  pools.forEach(p => {
+    if (dnsInt >= p.start && dnsInt <= p.end)
+      msgs.push(["warn", `שרת ה-DNS (${dns}) נמצא בטווח שמחולק ב-VLAN ${p.vlan}. מחשב עלול לקבל את אותה כתובת. החריגו עוד כתובות במאגר הזה.`]);
+  });
+  if (mode === "server") {
+    const sInt = ipToInt(srv);
+    const home = pools.find(p => sInt > p.net && sInt < p.bcast);
+    if (!home) msgs.push(["warn", `שרת ה-DHCP (${srv}) לא נמצא באף אחת מהרשתות בטבלה.`]);
+    else if (sInt >= home.start) msgs.push(["warn", `שרת ה-DHCP (${srv}) נמצא בטווח שמחולק ב-VLAN ${home.vlan}. החריגו עוד כתובות במאגר הזה.`]);
+    pools.forEach(p => p.helper = p !== home);
+  }
+
+  // טבלת המאגרים
+  document.getElementById("tbody").innerHTML = pools.map(p => `<tr>
+    <td>${p.vlan}</td><td class="ip">${esc(p.name)}</td>
+    <td class="ip">${intToIp(p.net)}/${p.prefix}<br>${p.mask}</td>
+    <td class="ip">${intToIp(p.gw)}</td>
+    <td class="ip">${p.exFrom === p.exTo ? intToIp(p.exFrom) : intToIp(p.exFrom) + " – " + intToIp(p.exTo)}</td>
+    <td class="ip">${intToIp(p.start)}</td>
+    <td class="ip">${intToIp(p.end)}</td>
+    <td>${p.count}</td></tr>`).join("");
+  document.getElementById("outTable").hidden = false;
+
+  // פקודות
+  const L = [];
+  const c = t => L.push(`<span class="c">! ${esc(t)}</span>`);
+  if (mode === "router") {
+    document.getElementById("cmdTitle").textContent = "4. פקודות לנתב";
+    c("Run in: Router(config)#");
+    c("1. Excluded addresses (router + static devices)");
+    pools.forEach(p => L.push(p.exFrom === p.exTo
+      ? `ip dhcp excluded-address ${intToIp(p.exFrom)}`
+      : `ip dhcp excluded-address ${intToIp(p.exFrom)} ${intToIp(p.exTo)}`));
+    L.push("!");
+    c("2. One pool per VLAN");
+    pools.forEach(p => {
+      L.push(`ip dhcp pool ${esc(p.name)}`);
+      L.push(` network ${intToIp(p.net)} ${p.mask}`);
+      L.push(` default-router ${intToIp(p.gw)}`);
+      L.push(` dns-server ${esc(dns)}`);
+      if (domain) L.push(` domain-name ${esc(domain)}`);
+      L.push("!");
+    });
+    c("3. Check: show ip dhcp pool / show ip dhcp binding");
+    document.getElementById("cmdNote").textContent =
+      "הפקודות מניחות שממשקי המשנה של הנתב כבר מוגדרים, ושלכל אחד יש את הכתובת שבעמודה \"שער ברירת מחדל\". הפקודה excluded-address נכתבת לפני המאגרים, כדי שהנתב לא יחלק את הכתובות האלה אפילו לרגע.";
+  } else {
+    document.getElementById("cmdTitle").textContent = "4. פקודות לנתב (העברת בקשות לשרת)";
+    c("Run in: Router(config)#");
+    c(`DHCP server: ${srv}. No pools on the router in this mode.`);
+    pools.forEach(p => {
+      L.push(`interface ${esc(iface)}.${p.vlan}`);
+      if (p.helper) L.push(` ip helper-address ${esc(srv)}`);
+      else c(` VLAN ${p.vlan} is the server's VLAN: no helper needed`);
+      L.push(" exit");
+    });
+    c("Check: show running-config | include helper");
+    document.getElementById("cmdNote").textContent =
+      "במצב הזה הנתב לא מחלק כתובות. הוא רק מעביר את הבקשות לשרת. את המאגרים מגדירים בשרת לפי הטבלה בסעיף 5.";
+    document.getElementById("srvBody").innerHTML = pools.map(p => `<tr>
+      <td class="ip">${esc(p.name)}</td><td class="ip">${intToIp(p.gw)}</td><td class="ip">${esc(dns)}</td>
+      <td class="ip">${intToIp(p.start)}</td><td class="ip">${p.mask}</td><td>${p.count}</td></tr>`).join("");
+    document.getElementById("outServer").hidden = false;
+  }
+  document.getElementById("cmd").innerHTML = L.join("\n");
+  document.getElementById("outCmd").hidden = false;
+
+  msgs.unshift(["ok", `נוצרו הגדרות ל-${pools.length} מאגרים. בדקו את הטבלה לפני שאתם מעתיקים את הפקודות.`]);
+  show(msgs);
+}
+document.getElementById("calc").onclick = generate;
+
+function flash(btn, text) {
+  const old = btn.textContent; btn.textContent = text;
+  setTimeout(() => btn.textContent = old, 1500);
+}
+document.getElementById("copyCmd").onclick = e =>
+  navigator.clipboard.writeText(document.getElementById("cmd").textContent).then(() => flash(e.target, "הועתק ✓"));
+document.getElementById("copyTable").onclick = e => {
+  const head = "VLAN\tשם המאגר\tרשת\tמסכה\tשער ברירת מחדל\tמוחרגות\tכתובת ראשונה\tכתובת אחרונה\tיחולקו";
+  const lines = lastPools.map(p => [p.vlan, p.name, `${intToIp(p.net)}/${p.prefix}`, p.mask, intToIp(p.gw),
+    p.exFrom === p.exTo ? intToIp(p.exFrom) : `${intToIp(p.exFrom)} - ${intToIp(p.exTo)}`, intToIp(p.start), intToIp(p.end), p.count].join("\t"));
+  navigator.clipboard.writeText([head, ...lines].join("\n")).then(() => flash(e.target, "הועתק ✓"));
+};
+generate();
+</script>
+</body>
+</html>
